@@ -14,3 +14,11 @@ desktop.ini
 
 # Internal planning notes (kept local, not shared)
 ANALYSIS.md
+
+# User data and locally built optional extension
+offline/out/
+offline/*.tsv
+offline/*.csv
+offline/*.json
+offline/*.dll
+offline/*.exe

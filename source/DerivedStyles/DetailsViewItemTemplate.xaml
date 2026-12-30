@@ -8,14 +8,14 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type GameListItem}">
-                    <Border Name="PART_PanelHost" Padding="10,3,0,3" Background="Transparent"
+                    <Border Name="PART_PanelHost" Padding="12,4,10,4" Background="Transparent"
                             d:DataContext="{x:Static DesignMainViewModel.DesignSelectedGameIntance}">
                         <DockPanel>
                             <Image Name="PART_ImageIcon"
                                    Height="{Settings DetailsViewListIconSize}"
-                                   RenderOptions.BitmapScalingMode="Fant"
+                                   RenderOptions.BitmapScalingMode="LowQuality"
                                    DockPanel.Dock="Left" Margin="0,0,8,0" />
-                            <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis"
+                            <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" ToolTip="{Binding DisplayName}" ToolTipService.InitialShowDelay="750"
                                        VerticalAlignment="Center" DockPanel.Dock="Left">
                             </TextBlock>
                         </DockPanel>

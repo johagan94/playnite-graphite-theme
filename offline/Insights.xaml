@@ -1,0 +1,25 @@
+<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#18191C" CornerRadius="9" BorderThickness="1" BorderBrush="#353940" Padding="18,15">
+ <Border.Resources>
+  <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#BBC1C9"/><Setter Property="FontSize" Value="13"/><Setter Property="FontFamily" Value="Segoe UI"/><Setter Property="HorizontalAlignment" Value="Center"/></Style>
+  <Style x:Key="Value" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="FontSize" Value="22"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,2,0,0"/><Setter Property="Foreground" Value="#F6F7F9"/></Style>
+ </Border.Resources>
+ <Grid>
+  <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="1"/><ColumnDefinition Width="3.7*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+  <UniformGrid Name="Ratings" Rows="1" VerticalAlignment="Center">
+   <StackPanel><TextBlock Text="Critic"/><TextBlock Name="Critic" Style="{StaticResource Value}"/></StackPanel>
+   <StackPanel><TextBlock Text="Community"/><TextBlock Name="Community" Style="{StaticResource Value}"/></StackPanel>
+  </UniformGrid>
+  <Border Name="Divider" Grid.Column="1" Background="#3A3D43" Margin="0,3"/>
+  <UniformGrid Name="Durations" Grid.Column="2" Rows="1" VerticalAlignment="Center">
+   <StackPanel><TextBlock Text="Main story"/><TextBlock Name="Main" Style="{StaticResource Value}"/></StackPanel>
+   <StackPanel><TextBlock Text="With extras"/><TextBlock Name="Extras" Style="{StaticResource Value}"/></StackPanel>
+   <StackPanel><TextBlock Text="Completionist"/><TextBlock Name="Complete" Style="{StaticResource Value}"/></StackPanel>
+  </UniformGrid>
+  <StackPanel Name="Empty" Grid.ColumnSpan="3" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Left"><TextBlock HorizontalAlignment="Left" Text="No ratings or times for this edition" FontWeight="SemiBold" FontSize="16" Foreground="#EBECED"/><TextBlock HorizontalAlignment="Left" Margin="0,3,0,0" Text="Search the offline archive by title or alternate name."/></StackPanel><StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="9,0,2,0">
+   <Button Name="Lookup" Content="Search times   ›" Cursor="Hand" FontSize="13" Padding="18,7" Background="#292D34" Foreground="#F1F2F4" ToolTip="Search the local HLTB archive without a web request">
+   <Button.Template><ControlTemplate TargetType="Button"><Border Name="B" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="5" BorderThickness="1" BorderBrush="#40454D"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#404650"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#B4BECA"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template>
+   </Button>
+   <TextBlock Name="Source" FontSize="12" Margin="0,5,0,0"/>
+  </StackPanel>
+ </Grid>
+</Border>

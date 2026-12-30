@@ -9,8 +9,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type SearchBox}">
-                    <!-- Borderless + transparent: blends fully into the dark top bar, no field outline / white line. -->
-                    <Border Background="Transparent" BorderThickness="0">
+                    <Border x:Name="JackTitleField" Background="#191B1E" BorderBrush="#50545A" CornerRadius="5" BorderThickness="1">
                         <Grid>
                             <ContentControl x:Name="PART_SeachIcon"
                                             ContentTemplate="{DynamicResource SearchTextIconTemplate}"
@@ -29,12 +28,26 @@
                                     </ControlTemplate>
                                 </TextBox.Template>
                             </TextBox>
-                            <ContentControl x:Name="PART_ClearTextIcon"
-                                            ContentTemplate="{DynamicResource ClearTextIconTemplate}"
-                                            FontSize="18" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,5,0"
-                                            Foreground="{DynamicResource TextBrushDarker}" />
+                            <TextBlock x:Name="JackTitleHint" Text="{Binding Tag,RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Center" Margin="33,0,26,0" IsHitTestVisible="False" Foreground="#B4BBC6" FontSize="13" Visibility="Collapsed"/>
+                            <ContentControl x:Name="PART_ClearTextIcon" Width="30" Height="26" Cursor="Hand" ToolTip="Clear this filter"
+                                     ContentTemplate="{DynamicResource ClearTextIconTemplate}" FontSize="18" VerticalAlignment="Center"
+                                     HorizontalAlignment="Right" Foreground="{DynamicResource TextBrushDarker}">
+                               <ContentControl.Template>
+                                 <ControlTemplate TargetType="ContentControl">
+                                  <Border Background="Transparent"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                 </ControlTemplate>
+                               </ContentControl.Template>
+                            </ContentControl>
                         </Grid>
                     </Border>
+                <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="JackTitleField" Property="BorderBrush" Value="#AEB8C7"/>
+                        </Trigger>
+                        <Trigger SourceName="PART_TextInpuText" Property="Text" Value="">
+                            <Setter TargetName="JackTitleHint" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

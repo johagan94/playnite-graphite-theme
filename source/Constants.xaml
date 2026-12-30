@@ -29,15 +29,15 @@
          Ported from the LaunchBox HLTB theme. These nine base colors are
          the single source of truth; everything below maps onto them.
          ============================================================ -->
-    <Color x:Key="BackgroundColor">#15171C</Color>        <!-- base surface -->
-    <Color x:Key="DarkBackgroundColor">#1B1D24</Color>    <!-- elevated surface / window -->
-    <Color x:Key="DarkerBackgroundColor">#0E1014</Color>  <!-- tooltip / popup / menus -->
-    <Color x:Key="ElevatedSurfaceColor">#252832</Color>   <!-- cards / controls -->
-    <Color x:Key="HoverSurfaceColor">#2E323D</Color>      <!-- interactive hover -->
-    <Color x:Key="DividerColor">#33363F</Color>           <!-- borders / dividers -->
+    <Color x:Key="BackgroundColor">#0C0D10</Color>        <!-- base surface -->
+    <Color x:Key="DarkBackgroundColor">#131519</Color>    <!-- elevated surface / window -->
+    <Color x:Key="DarkerBackgroundColor">#08090B</Color>  <!-- tooltip / popup / menus -->
+    <Color x:Key="ElevatedSurfaceColor">#202228</Color>   <!-- cards / controls -->
+    <Color x:Key="HoverSurfaceColor">#30343A</Color>      <!-- interactive hover -->
+    <Color x:Key="DividerColor">#31343B</Color>           <!-- borders / dividers -->
     <Color x:Key="LightForegroundColor">#E8E8E8</Color>   <!-- high-emphasis text (~87%) -->
-    <Color x:Key="DarkForegroundColor">#9A9CA3</Color>    <!-- medium-emphasis text (~60%) -->
-    <Color x:Key="AccentColor">#C8CAD0</Color>            <!-- accent (Steam blue) -->
+    <Color x:Key="DarkForegroundColor">#ACB1BB</Color>    <!-- medium-emphasis text (~60%) -->
+    <Color x:Key="AccentColor">#C2CAD3</Color>            <!-- accent (Steam blue) -->
 
     <!-- Graphite semantic brushes (used by custom views: HLTB card, explorer, etc.) -->
     <SolidColorBrush x:Key="BackgroundBrush"       Color="{DynamicResource BackgroundColor}" />
@@ -56,19 +56,19 @@
     <Color x:Key="BlackColor">#FF000000</Color>
     <Color x:Key="WhiteColor">#FFFFFFFF</Color>
     <Color x:Key="TextColor">#E8E8E8</Color>
-    <Color x:Key="TextColorDarker">#9A9CA3</Color>
+    <Color x:Key="TextColorDarker">#ACB1BB</Color>
     <Color x:Key="TextColorDark">#FF000000</Color>
-    <Color x:Key="MainColor">#252832</Color>
-    <Color x:Key="MainColorDark">#15171C</Color>
-    <Color x:Key="HoverColor">#2E323D</Color>
-    <Color x:Key="GlyphColor">#C8CAD0</Color>
+    <Color x:Key="MainColor">#202228</Color>
+    <Color x:Key="MainColorDark">#0C0D10</Color>
+    <Color x:Key="HoverColor">#30343A</Color>
+    <Color x:Key="GlyphColor">#D0D6DE</Color>
     <Color x:Key="HighlightGlyphColor">#33FFFFFF</Color>
-    <Color x:Key="PopupBackgroundColor">#0E1014</Color>
-    <Color x:Key="PopupBorderColor">#33363F</Color>
-    <Color x:Key="BackgroundToneColor">#0E1014</Color>
-    <Color x:Key="GridItemBackgroundColor">#252832</Color>
-    <Color x:Key="PanelSeparatorColor">#6633363F</Color>
-    <Color x:Key="WindowPanelSeparatorColor">#4D33363F</Color>
+    <Color x:Key="PopupBackgroundColor">#08090B</Color>
+    <Color x:Key="PopupBorderColor">#31343B</Color>
+    <Color x:Key="BackgroundToneColor">#08090B</Color>
+    <Color x:Key="GridItemBackgroundColor">#202228</Color>
+    <Color x:Key="PanelSeparatorColor">#6631343B</Color>
+    <Color x:Key="WindowPanelSeparatorColor">#4D31343B</Color>
     <Color x:Key="DataChangeNotifColor">#ffa500</Color>
 
     <SolidColorBrush x:Key="ControlBackgroundBrush" Color="Transparent" />
@@ -95,20 +95,20 @@
          high/mid/low while staying consistent with the rest of the text palette. -->
     <SolidColorBrush x:Key="PositiveRatingBrush" Color="#E8E8E8" />
     <SolidColorBrush x:Key="NegativeRatingBrush" Color="#6E7079" />
-    <SolidColorBrush x:Key="MixedRatingBrush" Color="#9A9CA3" />
+    <SolidColorBrush x:Key="MixedRatingBrush" Color="#ACB1BB" />
 
     <SolidColorBrush x:Key="WarningBrush" Color="#ff6b6b" />
 
     <!-- Subtle grayscale tint for expander headers (was navy) -->
     <LinearGradientBrush x:Key="ExpanderBackgroundBrush" StartPoint="-0.1,0.5" EndPoint="1.2,1" >
-        <GradientStop Color="#FF2E323D" Offset="0"/>
-        <GradientStop Color="#002E323D" Offset="0.7"/>
+        <GradientStop Color="#FF30343A" Offset="0"/>
+        <GradientStop Color="#0030343A" Offset="0.7"/>
     </LinearGradientBrush>
 
     <!-- Main window background: gentle vertical grayscale (note: key name kept as-is;
          it is referenced by name in Default views — do not rename) -->
     <LinearGradientBrush x:Key="WindowBackgourndBrush" StartPoint="0.5,-0.2" EndPoint="0.4,1" >
-        <GradientStop Color="#1B1D24" Offset="0"/>
+        <GradientStop Color="#131519" Offset="0"/>
         <GradientStop Color="{DynamicResource MainColorDark}" Offset="0.4"/>
     </LinearGradientBrush>
 </ResourceDictionary>

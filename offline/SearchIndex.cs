@@ -1,0 +1,74 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+
+namespace GraphiteLocal {
+ internal static class SearchIndex {
+  // One immutable table per library or archive. Do not retain obsolete revisions.
+  static readonly ConditionalWeakTable<Index.Row[], Table> tables =
+      new ConditionalWeakTable<Index.Row[], Table>();
+
+  internal static IEnumerable<Index.Row> Find(Index.Row[] rows, string query) {
+   string term = Index.Normal(query);
+   bool id = query.TrimStart().StartsWith("#",StringComparison.Ordinal);
+   if (term.Length==0) return id ? new Index.Row[0] : rows;
+   Table t = tables.GetValue(rows, r => new Table(r));
+   return t.Lookup(term, id);
+  }
+
+  sealed class Table {
+   const int Mask = 16383;
+   readonly List<Index.Row>[] postings = new List<Index.Row>[Mask+1];
+   readonly Dictionary<string,List<Index.Row>> byId = new Dictionary<string,List<Index.Row>>();
+   readonly Index.Row[] rows;
+   static int Bucket(string key,int pos) {
+    return ((key[pos]*131 + key[pos+1])*131+key[pos+2]) & Mask;
+   }
+   void Add(string key, Index.Row row) {
+    for (int i=0;i+2<key.Length;i++) {
+     int n=Bucket(key,i);
+     var bucket=postings[n] ?? (postings[n]=new List<Index.Row>());
+     if (bucket.Count==0 || bucket[bucket.Count-1]!=row) bucket.Add(row);
+    }
+   }
+   internal Table(Index.Row[] input) {
+    rows=input;
+    foreach (var row in input) {
+     Add(row.k,row); Add(row.alt,row);
+     if (row.d[6].Length==0) continue;
+     List<Index.Row> values;
+     if (!byId.TryGetValue(row.d[6],out values))
+       byId.Add(row.d[6],values=new List<Index.Row>());
+     values.Add(row);
+    }
+   }
+   internal IEnumerable<Index.Row> Lookup(string q,bool id) {
+    if (id) {
+     List<Index.Row> matches;
+     if (byId.TryGetValue(q,out matches)) return matches;
+     return new Index.Row[0];
+    }
+    // Smallest posting list is a superset. Verify each candidate to exclude collisions.
+    IList<Index.Row> candidates=rows;
+    for (int i=0;i+2<q.Length;i++) {
+     var bucket=postings[Bucket(q,i)];
+     if (bucket==null) return new Index.Row[0];
+     if (bucket.Count<candidates.Count) candidates=bucket;
+    }
+    var exact=new List<Index.Row>();
+    var prefix=new List<Index.Row>();
+    var body=new List<Index.Row>();
+    var aliases=new List<Index.Row>();
+    foreach (var row in candidates) {
+     int pos=row.k.IndexOf(q,StringComparison.Ordinal);
+     if (pos==0 && q.Length==row.k.Length) exact.Add(row);
+     else if (pos==0) prefix.Add(row);
+     else if (pos>0) body.Add(row);
+     else if (row.alt.IndexOf(q,StringComparison.Ordinal)>=0) aliases.Add(row);
+    }
+    exact.AddRange(prefix); exact.AddRange(body); exact.AddRange(aliases);
+    return exact;
+   }
+  }
+ }
+}
