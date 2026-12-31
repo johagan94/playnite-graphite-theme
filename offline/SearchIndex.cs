@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
 namespace GraphiteLocal {
@@ -9,8 +10,12 @@ namespace GraphiteLocal {
       new ConditionalWeakTable<Index.Row[], Table>();
 
   internal static IEnumerable<Index.Row> Find(Index.Row[] rows, string query) {
+   string raw=query.Trim();
+   bool marker=raw.StartsWith("#",StringComparison.Ordinal);
+   bool id=marker && Index.Numeric(raw.Substring(1).Trim());
+   // A leading hash also occurs in titles. Never remove punctuation to form an ID.
+   if(marker && !id && !raw.Any(Char.IsLetter))return new Index.Row[0];
    string term = Index.Normal(query);
-   bool id = query.TrimStart().StartsWith("#",StringComparison.Ordinal);
    if (term.Length==0) return id ? new Index.Row[0] : rows;
    Table t = tables.GetValue(rows, r => new Table(r));
    return t.Lookup(term, id);

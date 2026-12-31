@@ -5,14 +5,93 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using GraphiteLocal;
 using Row=GraphiteLocal.Index.Row;
 using Idx=GraphiteLocal.Index;
 
 class Bench {
+ static void WritePng(string path,int width,int height) {
+  var image=BitmapSource.Create(width,height,96,96,PixelFormats.Bgra32,null,new byte[width*height*4],width*4);
+  var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(image));
+  using(var stream=File.Create(path))encoder.Save(stream);
+ }
+ static void CheckPreview(){
+  string path=Path.Combine(Path.GetDirectoryName(typeof(Bench).Assembly.Location),Guid.NewGuid().ToString("N")+".png");
+  try{
+   if(CoverPreview.Load(path)!=null||CoverPreview.Load("https://example.invalid/test.jpg")!=null)
+     throw new Exception("Missing or remote cover");
+   WritePng(path,720,240);
+   var stamp=File.GetLastWriteTimeUtc(path);
+   var first=CoverPreview.Load(path);
+   if(first.PixelWidth!=144||first.PixelHeight!=48||first!=CoverPreview.Load(path))
+    throw new Exception("Landscape dimensions or cache miss");
+   WritePng(path,20,30);File.SetLastWriteTimeUtc(path,stamp);
+   var second=CoverPreview.Load(path);
+   if(second.PixelWidth!=20||second.PixelHeight!=30||second==first)throw new Exception("Length invalidation or upscaling");
+   File.SetLastWriteTimeUtc(path,stamp.AddMinutes(2));
+   if(second==CoverPreview.Load(path))throw new Exception("Timestamp invalidation");
+   Console.WriteLine("Preview bounds, no upscaling, cache hits, timestamp and length invalidation passed.");
+  }finally{File.Delete(path);}
+ }
+ static void CheckSnapshots() {
+  string path=Path.Combine(Path.GetDirectoryName(typeof(Bench).Assembly.Location),Guid.NewGuid().ToString("N")+".fixture");
+  string one="#Test\tConsole\t2000\t15m\t—\t—\t123\t2000-01-02\tTest";
+  string two=one.Replace("#Test","Regional").Replace("123","456");
+  string first=one+"\t00000000-0000-0000-0000-00000000000A\tAlpha / Beta";
+  string second=one.Replace("#Test","Edition")+"\t00000000-0000-0000-0000-00000000000B\t";
+  var missing=Snapshot.Read(path,true);
+  if(missing.Available||!missing.Notice.Contains("FileNotFoundException"))throw new Exception("Missing export");
+  var card=new InsightCard();
+  var content=(FrameworkElement)card.Content;
+  card.Present(null,missing);
+  if(((FrameworkElement)content.FindName("Empty")).Visibility!=Visibility.Visible||
+     ((TextBlock)content.FindName("EmptyTitle")).Text!="Library times unavailable")
+    throw new Exception("Missing export must remain distinguishable from an unmatched title");
+  card.Measure(new Size(700,170));card.Arrange(new Rect(0,0,700,card.DesiredSize.Height));card.UpdateLayout();
+  var img=new RenderTargetBitmap(700,(int)Math.Ceiling(card.ActualHeight),96,96,PixelFormats.Pbgra32);
+  img.Render(card);
+  var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(img));
+  using(var output=File.Create(Path.Combine(Path.GetDirectoryName(path),"unavailable.png")))enc.Save(output);
+  var rated=new Playnite.SDK.Models.Game{CriticScore=81};
+  card.Present(rated,missing);
+  if(((FrameworkElement)content.FindName("Ratings")).Visibility!=Visibility.Visible||
+     ((TextBlock)content.FindName("Critic")).Text!="81"||
+     ((TextBlock)content.FindName("Community")).Text!="—"||
+     ((TextBlock)content.FindName("Source")).Text!="Library unavailable")
+    throw new Exception("Missing export must preserve native scores");
+  try{
+   File.WriteAllLines(path,new[]{first,second,"bad",one+"\tinvalid\t"});
+   var library=Snapshot.Read(path,true);
+   if(library.Records.Count!=2||library.Notice==""||!library.Records.ContainsKey("00000000-0000-0000-0000-00000000000a"))
+     throw new Exception("Partial library or GUID normalization");
+   File.WriteAllLines(path,new[]{first,first.ToLowerInvariant(),second});
+   var duplicate=Snapshot.Read(path,true);
+   if(duplicate.Records.Count!=1||duplicate.Records.Values.Single()[0]!="Edition")throw new Exception("Duplicate GUID");
+   File.WriteAllLines(path,new[]{one,two,two,two});
+   var archive=Snapshot.Read(path,false);
+   if(archive.Records.Count!=1||archive.Notice=="")throw new Exception("Duplicate archive ID");
+   var rows=Idx.Build(library,library);
+   if(Idx.Search(rows,"#123").Count()!=2||Idx.Search(rows,"#1-23").Any()||
+      Idx.Search(rows,"habeta").Any()||!Idx.Search(rows,"Beta").Any()||
+      Idx.Search(Idx.Build(archive,missing),"#Test").Count()!=1||
+      Idx.Search(Idx.Build(archive,library),"Edition").Count()!=1)
+    throw new Exception("Archive fallback, hash title, linked edition or alias separator");
+   File.WriteAllBytes(path,new byte[]{0x80});
+   if(!Snapshot.Read(path,false).Notice.Contains("DecoderFallbackException"))throw new Exception("Bad UTF-8");
+   File.WriteAllText(path,"");
+   if(Snapshot.Read(path,false).Available)throw new Exception("Empty input");
+   Console.WriteLine("Snapshot fallback, duplicate rejection, alias boundaries, regional editions and ID checks passed.");
+  }finally{File.Delete(path);}
+ }
  static IEnumerable<Row> Old(Row[] db,string text) {
    string q=Idx.Normal(text);
-   if(text.TrimStart().StartsWith("#"))return db.Where(x=>x.d[6]==q && q!="");
+   if(text.TrimStart().StartsWith("#")){
+    string id=text.TrimStart().Substring(1).Trim();
+    if(Idx.Numeric(id))return db.Where(x=>x.d[6]==id);
+    if(!id.Any(Char.IsLetter))return new Row[0];
+   }
    if(q=="")return db;
    return db.Where(x=>x.k.Contains(q)||x.alt.Contains(q)).OrderBy(x=>x.k==q?0:x.k.StartsWith(q)?1:x.k.Contains(q)?2:3);
  }
@@ -42,9 +121,11 @@ class Bench {
  }
  [STAThread] public static void Main(string[] args) {
   try {
+   CheckSnapshots();
+   CheckPreview();
    var root=(FrameworkElement)Idx.View("Stats");var win=(Window)Idx.View("View");
    foreach(var n in new string[]{"Query","Clear","All","Library","Results","Detail","Count","Linked","Context"})if(win.FindName(n)==null)throw new Exception(n);
-   foreach(var n in new string[]{"Source","Critic","Community","Main","Extras","Complete","Lookup"})if(root.FindName(n)==null)throw new Exception(n);
+   foreach(var n in new string[]{"Source","Critic","Community","Main","Extras","Complete","Lookup","EmptyTitle","EmptyHelp"})if(root.FindName(n)==null)throw new Exception(n);
    foreach(double w in new[]{780d,1050d,1500d}) {
     root.Measure(new Size(w,150));root.Arrange(new Rect(0,0,w,root.DesiredSize.Height));
     if(root.DesiredSize.Width>w+1)throw new Exception("Card too wide");
@@ -56,6 +137,11 @@ class Bench {
       Row.Minutes("3h 60m")!=0 || Row.Minutes("-1h 59m")!=0 || Row.Minutes("2h")!=120 ||
       Browser.Fits(0,60) || !Browser.Fits(60,60) || Browser.Fits(61,60) || !Browser.Fits(181,480))
        throw new Exception("Duration boundary");
+   var readTimer=Stopwatch.StartNew();
+   var snapshot=Idx.Library.Value.Result;
+   Console.WriteLine("Library load and validation {0:F2}ms",readTimer.Elapsed.TotalMilliseconds);
+   if(!snapshot.Available||snapshot.Notice!="")throw new Exception("Check library export: "+snapshot.Notice);
+   if(!Idx.Times.Value.Available||Idx.Times.Value.Notice!="")throw new Exception("Check archive export: "+Idx.Times.Value.Notice);
    foreach(var data in new[]{Idx.Games.Value,Idx.Archive.Value}){
     int previous=0;
     foreach(int n in new[]{60,180,480}){
@@ -70,7 +156,7 @@ class Bench {
     if(inputs.Length<45)throw new Exception("Supply at least 45 local cover files");
     var sw=Stopwatch.StartNew();
     foreach(string f in inputs){
-     var image=CoverPreview.Load(f);if(image==null||!image.IsFrozen||image.PixelHeight>144)throw new Exception("Preview decode");
+     var image=CoverPreview.Load(f);if(image==null||!image.IsFrozen||image.PixelHeight>144||image.PixelWidth>144)throw new Exception("Preview decode");
     }
     Console.WriteLine("Cold preview, {0} covers in {1:F2}ms",inputs.Length,sw.Elapsed.TotalMilliseconds);
     if(CoverPreview.Size!=32)throw new Exception("Preview cache limit");

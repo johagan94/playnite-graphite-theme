@@ -1,6 +1,6 @@
 Id: OfflineTimes_Jack
 Name: Graphite offline completion times
 Author: Jack
-Version: 2.3.0
+Version: 2.3.1
 Type: GenericPlugin
 Module: OfflineTimes.dll

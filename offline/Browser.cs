@@ -20,7 +20,7 @@ namespace GraphiteLocal {
    if(String.IsNullOrWhiteSpace(path)||path.StartsWith(@"\\")||!Path.IsPathRooted(path))return null;
    var f=new FileInfo(path);
    if(!f.Exists || f.Length>16*1024*1024)return null;
-   string key=f.FullName+"|"+f.LastWriteTimeUtc.Ticks;
+   string key=f.FullName+"|"+f.LastWriteTimeUtc.Ticks+"|"+f.Length;
    lock(images) {
     BitmapSource existing;
     if(images.TryGetValue(key,out existing)) {
@@ -29,7 +29,15 @@ namespace GraphiteLocal {
    }
    var bitmap=new BitmapImage();
    using(var stream=File.OpenRead(path)){
-    bitmap.BeginInit();bitmap.DecodePixelHeight=144;bitmap.CacheOption=BitmapCacheOption.OnLoad;
+    // A tiny file can still be huge when decoded. Read dimensions before allocating pixels.
+    var frame=BitmapDecoder.Create(stream,BitmapCreateOptions.DelayCreation,BitmapCacheOption.None).Frames[0];
+    int w=frame.PixelWidth,h=frame.PixelHeight;
+    if(w<=0||h<=0||(long)w*h>32000000||Math.Max(w,h)>16384)return null;
+    stream.Position=0;
+    bitmap.BeginInit();
+    if(w>h)bitmap.DecodePixelWidth=Math.Min(w,144);
+    else bitmap.DecodePixelHeight=Math.Min(h,144);
+    bitmap.CacheOption=BitmapCacheOption.OnLoad;
     bitmap.StreamSource=stream;bitmap.EndInit();bitmap.Freeze();
    }
    lock(images) {
@@ -45,10 +53,10 @@ namespace GraphiteLocal {
   static Window active;
   internal static readonly int[] Limits={0,60,180,480};
   internal static bool Fits(int mins,int limit){return limit==0 || (mins>0 && mins<=limit);}
-  public static void Show(Game game){
+  public static void Show(Game game,Snapshot data){
    if(active!=null)active.Close();
    var win=(Window)Index.View("View");active=win;
-   win.Title="Graphite 2.3  •  Completion times";
+   win.Title="Graphite  •  Completion times";
    win.Owner=Application.Current.MainWindow;win.WindowStartupLocation=WindowStartupLocation.CenterOwner;
    var query=(TextBox)win.FindName("Query");var list=(ListBox)win.FindName("Results");
    var detail=(TextBlock)win.FindName("Detail");var count=(TextBlock)win.FindName("Count");
@@ -57,9 +65,10 @@ namespace GraphiteLocal {
    var linked=(Button)win.FindName("Linked");var library=(Button)win.FindName("Library");
    var archive=(Button)win.FindName("All");
    var bands=Limits.Select((x,i)=>(Button)win.FindName("Band"+i)).ToArray();
-   var seed=Index.Get(game);
-   bool all=game!=null && (seed==null || seed[6]=="");
-   ctx.Text=game==null?"Find a game by title, alias or #HLTB ID.":"From your library   /   "+game.Name+(seed==null?"":"   ·   "+seed[1]);
+   var seed=Index.Get(game,data);
+   bool all=!data.Available || (game!=null && (seed==null || seed[6]==""));
+   string prompt=game==null?"Find a game by title, alias or #HLTB ID.":"From your library   /   "+game.Name+(seed==null?"":"   ·   "+seed[1]);
+   ctx.Text=data.Notice==""?prompt:data.Notice;
    query.Text=game==null?"":game.Name;
    linked.Visibility=seed!=null&&seed[6]!=""?Visibility.Visible:Visibility.Collapsed;
    linked.Content=seed==null?"":"#"+seed[6];
@@ -82,6 +91,15 @@ namespace GraphiteLocal {
      invalidate();
      var db=await Task.Run(()=>mode?Index.Archive.Value:Index.Games.Value);
      if(closed||request!=generation)return;
+     var source=mode?Index.Times.Value:data;
+     ctx.Text=source.Notice!=""?source.Notice:data.Notice!=""?data.Notice:prompt;
+     if(!source.Available){
+      list.ItemsSource=null;
+      count.Text=mode?"Archive unavailable":"Library times unavailable";
+      title.Text=source.Notice;
+      detail.Text="Check the export and restart Playnite. You can still try the other collection.";
+      return;
+     }
      var result=await Task.Run(()=>Index.Search(db,term).Where(r=>Fits(r.minutes,max)).Select(x=>x.d).ToList());
      if(closed||request!=generation)return;
      list.SelectedIndex=-1;
@@ -112,6 +130,7 @@ namespace GraphiteLocal {
     detail.ToolTip=detail.Text;
     Guid id;
     if(all){
+     if(!data.Available){view.Content="Library unavailable";return;}
      if(row[6]=="")return;
      try{
       int editions=await Task.Run(()=>Index.Search(Index.Games.Value,"#"+row[6]).Count());
@@ -133,7 +152,7 @@ namespace GraphiteLocal {
      var img=await Task.Run(()=>CoverPreview.Load(full));
      if(closed||request!=selection||img==null)return;
      preview.Source=img;preview.Visibility=Visibility.Visible;
-    }catch(IOException){}catch(UnauthorizedAccessException){}catch(Exception ex){Native.Log(ex);}
+    }catch(IOException){}catch(UnauthorizedAccessException){}catch(FileFormatException){}catch(NotSupportedException){}catch(Exception ex){Native.Log(ex);}
    };
    Action select=delegate {
     if(closed||!ready||!view.IsEnabled)return;

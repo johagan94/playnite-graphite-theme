@@ -1,4 +1,4 @@
-# Graphite Offline 2.3.0
+# Graphite Offline 2.3.1
 
 An optional Playnite GenericPlugin supplies the Graphite_Insights control, a context menu entry and an offline search window. Data stays in local UTF-8 files. The plugin makes no HTTP requests and performs no library writes.
 
@@ -7,10 +7,11 @@ An optional Playnite GenericPlugin supplies the Graphite_Insights control, a con
 On Windows with Playnite and .NET Framework 4.8, run PowerShell from this directory.
 
 ~~~powershell
+.\build.ps1 -PlayniteDir "$env:LOCALAPPDATA\Playnite" -Test
 .\build.ps1 -PlayniteDir "$env:LOCALAPPDATA\Playnite" -DataDir "D:\MyOfflineIndex" -Test
 ~~~
 
-The build produces an isolated directory in out. Without -DataDir it only compiles the source. Add both TSVs before use. With Playnite fully exited, copy the directory containing the DLL, extension.yaml and TSV files to the Playnite Extensions folder. Only install one copy of this extension ID. Keep the previous directory for rollback.
+The build prints an isolated output directory. Without -DataDir, -Test uses generated fixtures in a separate test directory. The installable output never includes synthetic data. A full benchmark requires your own library and archive exports. Add both TSVs before use. With Playnite fully exited, copy the directory containing the DLL, extension.yaml and TSV files to the Playnite Extensions folder. Only install one copy of this extension ID. Keep the previous directory for rollback.
 
 ## Data format
 
@@ -30,6 +31,8 @@ Both files have no header. Separate fields with tabs. Replace tabs and line brea
 
 Keep both files together when refreshing them. Restart Playnite after switching revisions. The search index is built in memory. Scores are read from the selected game. The source label and date identify the local snapshot, which may differ from live estimates.
 
+Library loading runs on a worker when first needed. A missing or unreadable library leaves native ratings and archive search available. An unavailable archive leaves library search available. The window reports invalid or duplicate records. A row must have the exact column count, a title and a valid key. Preserve the final tab for blank library aliases. The loader skips every occurrence of a duplicate game GUID or duplicate archive ID. Different library editions sharing an archive ID are valid. Correct the export and restart Playnite after any warnings. The test harness fails an export with skipped rows.
+
 The test harness loads the two WPF resources, checks control names and compares search results with the earlier linear implementation. It runs a mixed set of queries and reports p50 and p95 separately for the two indexes. The timings exclude rendering and debounce. A very small fixture with none of the benchmark terms will not pass the workload check.
 
 ## Using search
@@ -38,6 +41,8 @@ Open Browse times in Details or use the game context menu. Press Ctrl+F to focus
 
 Use the # link to find the current game's source record. From an archive result, My library shows how many editions have that same ID. Select one to navigate to its Playnite entry. The library's own filters can affect visibility. Regenerate the index if games have been added or removed.
 
-The preview uses relative library artwork only. A short selection delay avoids loading every image while scrolling. It skips remote URLs, missing files and originals larger than 16 MiB. Up to 32 frozen previews are retained in memory, keyed by path and modification time. There is no disk thumbnail cache or artwork downloader in the plugin.
+Prefix an exact decimal ID with #. Hash-prefixed titles containing letters remain searchable. Separate alternate names with a space, slash and space. Linked games and archive records can also match up to 16 distinct edition titles from the library with the same ID. These are search suggestions only. They never write a new match.
+
+The preview uses relative library artwork only. A short selection delay avoids loading every image while scrolling. It skips remote URLs, missing files and originals over 16 MiB, 32 megapixels or 16,384 pixels on either axis. Thumbnails preserve proportions and fit within 144 × 144 pixels without enlarging smaller images. Up to 32 frozen previews are retained in memory, keyed by path, modification time and file length. Changing content while preserving both length and time can require a restart. There is no disk thumbnail cache or artwork downloader in the plugin.
 
 To run the optional image test, append -CoverTestDir with a path containing at least 45 small valid JPG or PNG files to the test command. The test measures decoder and cache lookup time separately. It also checks duration boundaries and every linked edition group in the supplied library.
