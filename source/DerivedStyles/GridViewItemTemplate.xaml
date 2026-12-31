@@ -15,7 +15,7 @@
                             <Grid Width="{Settings GridItemWidth}"
                               Height="{Settings GridItemHeight}">
                                 <Image Name="PART_ImageCover"
-                                   RenderOptions.BitmapScalingMode="Fant" StretchDirection="Both"
+                                   RenderOptions.BitmapScalingMode="HighQuality" StretchDirection="Both"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                    Stretch="Uniform" />
                                 <Border Background="#99000000" x:Name="TextGameName" Visibility="Collapsed">

@@ -50,7 +50,37 @@ class Bench {
     if(root.DesiredSize.Width>w+1)throw new Exception("Card too wide");
    }
    Console.WriteLine("WPF templates loaded and required controls resolved.");
+   foreach(var n in new string[]{"Band0","Band1","Band2","Band3","SelectGame","Cover","TitleLine"})
+      if(win.FindName(n)==null)throw new Exception(n);
+   if(Row.Minutes("1h 02m")!=62 || Row.Minutes("58m")!=58 || Row.Minutes("—")!=0 ||
+      Row.Minutes("3h 60m")!=0 || Row.Minutes("-1h 59m")!=0 || Row.Minutes("2h")!=120 ||
+      Browser.Fits(0,60) || !Browser.Fits(60,60) || Browser.Fits(61,60) || !Browser.Fits(181,480))
+       throw new Exception("Duration boundary");
+   foreach(var data in new[]{Idx.Games.Value,Idx.Archive.Value}){
+    int previous=0;
+    foreach(int n in new[]{60,180,480}){
+     var group=data.Where(x=>Browser.Fits(x.minutes,n)).ToList();
+     if(group.Count<previous||group.Any(x=>x.d[6]==""||x.d[3]=="—"))throw new Exception("Wrong bucket");
+     previous=group.Count;
+     Console.WriteLine("{0} rows, {1} minutes, {2} hits",data.Length,n,previous);
+    }
+   }
+   if(args.Length>0){
+    var inputs=Directory.GetFiles(args[0]).Where(x=>new[]{".jpg",".jpeg",".png"}.Contains(Path.GetExtension(x))).Take(45).ToArray();
+    if(inputs.Length<45)throw new Exception("Supply at least 45 local cover files");
+    var sw=Stopwatch.StartNew();
+    foreach(string f in inputs){
+     var image=CoverPreview.Load(f);if(image==null||!image.IsFrozen||image.PixelHeight>144)throw new Exception("Preview decode");
+    }
+    Console.WriteLine("Cold preview, {0} covers in {1:F2}ms",inputs.Length,sw.Elapsed.TotalMilliseconds);
+    if(CoverPreview.Size!=32)throw new Exception("Preview cache limit");
+    sw.Restart();foreach(string f in inputs.Skip(inputs.Length-32))CoverPreview.Load(f);
+    Console.WriteLine("Cached 32 covers in {0:F2}ms",sw.Elapsed.TotalMilliseconds);
+   }
    Test(Idx.Games.Value);Test(Idx.Archive.Value);
+   var groups=Idx.Games.Value.Where(r=>r.d[6]!="").GroupBy(r=>r.d[6]).ToArray();
+   foreach(var g in groups)if(!g.SequenceEqual(Idx.Search(Idx.Games.Value,"#"+g.Key)))throw new Exception("Edition mismatch");
+   Console.WriteLine("Verified all {0} linked IDs, including {1} shared by multiple games",groups.Length,groups.Count(g=>g.Count()>1));
   } catch(Exception e){Console.WriteLine(e.ToString());Environment.ExitCode=1;}
  }
 }

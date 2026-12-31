@@ -186,7 +186,7 @@
                             <!-- Main-menu logo lives in the Sidebar (top-left); the redundant
                                  top-panel copy is removed so the search uses the freed space. -->
                             <!-- JackTitle -->
-                            <SearchBox x:Name="PART_TextMainSearch" Tag="Search this view" ToolTip="Filter visible games by title. Clear the search to restore the list."
+                            <SearchBox x:Name="PART_TextMainSearch" Tag="Filter by game title" ToolTip="Filter visible games by title. Clear the search to restore the list."
                                         Margin="14,0,8,0" DockPanel.Dock="Left"
                                         VerticalAlignment="Center" Height="28"
                                         WindowChrome.IsHitTestVisibleInChrome="True"

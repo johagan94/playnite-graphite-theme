@@ -1,4 +1,4 @@
-# Graphite Offline 2.2.0
+# Graphite Offline 2.3.0
 
 An optional Playnite GenericPlugin supplies the Graphite_Insights control, a context menu entry and an offline search window. Data stays in local UTF-8 files. The plugin makes no HTTP requests and performs no library writes.
 
@@ -31,3 +31,13 @@ Both files have no header. Separate fields with tabs. Replace tabs and line brea
 Keep both files together when refreshing them. Restart Playnite after switching revisions. The search index is built in memory. Scores are read from the selected game. The source label and date identify the local snapshot, which may differ from live estimates.
 
 The test harness loads the two WPF resources, checks control names and compares search results with the earlier linear implementation. It runs a mixed set of queries and reports p50 and p95 separately for the two indexes. The timings exclude rendering and debounce. A very small fixture with none of the benchmark terms will not pass the workload check.
+
+## Using search
+
+Open Browse times in Details or use the game context menu. Press Ctrl+F to focus the query, Down to move to the selected result, Enter to use its enabled action and Escape to close. Clear resets the query and time limit. Each limit is inclusive. Games without a positive, linked main-story estimate appear under Any length only.
+
+Use the # link to find the current game's source record. From an archive result, My library shows how many editions have that same ID. Select one to navigate to its Playnite entry. The library's own filters can affect visibility. Regenerate the index if games have been added or removed.
+
+The preview uses relative library artwork only. A short selection delay avoids loading every image while scrolling. It skips remote URLs, missing files and originals larger than 16 MiB. Up to 32 frozen previews are retained in memory, keyed by path and modification time. There is no disk thumbnail cache or artwork downloader in the plugin.
+
+To run the optional image test, append -CoverTestDir with a path containing at least 45 small valid JPG or PNG files to the test command. The test measures decoder and cache lookup time separately. It also checks duration boundaries and every linked edition group in the supplied library.

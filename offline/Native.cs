@@ -17,7 +17,9 @@ using Playnite.SDK.Plugins;
 namespace GraphiteLocal {
  public sealed class Native:GenericPlugin {
   public override Guid Id{get{return new Guid("a618b260-548f-4254-981d-19c367410482");}}
+  internal static IPlayniteAPI Api;
   public Native(IPlayniteAPI api):base(api){
+   Api=api;
    Properties=new GenericPluginProperties{HasSettings=false};
    AddCustomElementSupport(new AddCustomElementSupportArgs{SourceName="Graphite",ElementList=new List<string>{"Insights"}});
   }
@@ -51,8 +53,19 @@ namespace GraphiteLocal {
   }
   public class Row{
    public string[] d;public string k,alt;
+   public readonly int minutes;
+   internal static int Minutes(string value) {
+    if (String.IsNullOrWhiteSpace(value))return 0;
+    int h=0,m=0;var parts=value.Trim().Split('h');
+    if(parts.Length>2 || (parts.Length==2 && (!Int32.TryParse(parts[0],out h)||h<0||h>5000)))return 0;
+    string tail=parts[parts.Length-1].Trim();
+    if(tail!=""){
+     if(!tail.EndsWith("m",StringComparison.Ordinal)||!Int32.TryParse(tail.Substring(0,tail.Length-1),out m)||m<0||(parts.Length==2&&m>59))return 0;
+    }
+    return m>300000?0:h*60+m;
+   }
    public Row(string[] item){
-    d=item;k=Normal(d[0]);alt=d.Length>10?Normal(d[10]):"";
+    d=item;minutes=String.IsNullOrWhiteSpace(d[6])?0:Minutes(d[3]);k=Normal(d[0]);alt=d.Length>10?Normal(d[10]):"";
     if(k=="airbuster")alt+="aeroblasters";if(k=="aeroblasters")alt+="airbuster";
    }
   }

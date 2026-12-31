@@ -1,5 +1,22 @@
 # Graphite release history
 
+## 2.3.0
+
+### Desktop
+- Give full box fronts more space, darken the backdrop behind the title and tighten the gap above the actions.
+- Increase description line spacing, adjust the two detail columns and clarify the title filter.
+
+### Offline extension
+- Add inclusive one, three and eight hour filters, exact ID navigation in both directions and a Show in library action.
+- Suppress stale actions while a replacement query runs. Add keyboard navigation and a compact height mode.
+- Decode only the selected local front on a worker after a short delay. Reuse the 32 most recent thumbnails.
+- Test all linked edition groups, duration boundaries, both search collections and optional image cache eviction.
+
+### Validation
+- Loaded the desktop theme in Playnite 10.68, rendered the separate search component at two sizes and compiled the x86 test harness with explicit UTF-8.
+- Compared the index with the linear reference, including punctuation, accent, alias, ID, empty and short queries. Application navigation and live provider authentication still need interactive testing.
+- The desktop package and optional extension are separate builds. Neither includes a library or a duration archive.
+
 ## 2.2.0
 
 ### Desktop

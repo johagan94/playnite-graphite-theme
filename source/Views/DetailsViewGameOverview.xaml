@@ -25,25 +25,25 @@ HorizontalAlignment="Stretch" VerticalAlignment="Top" Height="600" Margin="0,-15
 <Rectangle VerticalAlignment="Top" Height="460" IsHitTestVisible="False">
 <Rectangle.Fill>
 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-<GradientStop Color="#760C0D10" Offset="0.0" />
-<GradientStop Color="#960C0D10" Offset="0.48" />
+<GradientStop Color="#850C0D10" Offset="0.0" />
+<GradientStop Color="#960C0D10" Offset="0.43" />
 <GradientStop Color="#FF0C0D10" Offset="1.0" />
 </LinearGradientBrush>
 </Rectangle.Fill>
 </Rectangle>
 
 <Rectangle Height="460" VerticalAlignment="Top" IsHitTestVisible="False">
-<Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#F00C0D10" Offset="0"/><GradientStop Color="#AD0C0D10" Offset=".35"/><GradientStop Color="#760C0D10" Offset=".85"/></LinearGradientBrush></Rectangle.Fill>
+<Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#F00C0D10" Offset="0"/><GradientStop Color="#AD0C0D10" Offset=".35"/><GradientStop Color="#850C0D10" Offset=".85"/></LinearGradientBrush></Rectangle.Fill>
 </Rectangle><Grid HorizontalAlignment="Stretch" Margin="34,0,34,28">
 <Grid.RowDefinitions>
-<RowDefinition Height="60"/>
+<RowDefinition Height="52"/>
 <RowDefinition Height="Auto"/>
 <RowDefinition Height="*"/>
 </Grid.RowDefinitions>
 
 
 <DockPanel Grid.Row="1" LastChildFill="True" VerticalAlignment="Bottom">
-<Image Name="PART_ImageCover" MaxWidth="276" MaxHeight="266" Margin="0,0,32,0" VerticalAlignment="Center" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+<Image Name="PART_ImageCover" MaxWidth="292" MaxHeight="276" Margin="0,0,30,0" VerticalAlignment="Center" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
 <Image.Style><Style TargetType="Image"><Style.Triggers><Trigger Property="Source" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></Image.Style>
 </Image><StackPanel HorizontalAlignment="Left" MaxWidth="1100" VerticalAlignment="Center" Margin="0,0,0,0">
 
@@ -111,17 +111,17 @@ Content="&#xeded;" FontFamily="{DynamicResource FontIcoFont}" />
 <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
 <Setter Property="BorderThickness" Value="1" />
 <Setter Property="CornerRadius" Value="8" />
-<Setter Property="Padding" Value="24,22" />
+<Setter Property="Padding" Value="22,19" />
 <Setter Property="ClipToBounds" Value="True" />
 <Setter Property="VerticalAlignment" Value="Stretch" />
 </Style>
 </StackPanel.Resources>
 <ContentControl x:Name="Graphite_Insights" MinHeight="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,15"/>
 <Grid>
-<Grid.ColumnDefinitions><ColumnDefinition Width="1.75*"/><ColumnDefinition Width="*" MinWidth="296"/></Grid.ColumnDefinitions>
+<Grid.ColumnDefinitions><ColumnDefinition Width="1.65*"/><ColumnDefinition Width="*" MinWidth="272"/></Grid.ColumnDefinitions>
 <Border Style="{StaticResource ModuleCard}" Margin="0,0,7,0">
 <StackPanel><StackPanel Name="PART_ElemDescription" Margin="0">
-<TextBlock Text="OVERVIEW" Style="{StaticResource ModuleHeader}" />
+<TextBlock Text="ABOUT THIS GAME" Style="{StaticResource ModuleHeader}" />
 <HtmlTextView Name="PART_HtmlDescription"
 HtmlFontSize="16"
 HtmlFontFamily="{DynamicResource FontFamily}"
@@ -139,7 +139,7 @@ AcceptsReturn="True" TextWrapping="Wrap" Margin="-1,0,-1,0" Padding="0"/>
 </StackPanel></Border>
 <Border Grid.Column="1" Style="{StaticResource ModuleCard}" Margin="7,0,0,0">
 <StackPanel VerticalAlignment="Top">
-<TextBlock Text="GAME DETAILS" Style="{StaticResource ModuleHeader}" />
+<TextBlock Text="DETAILS" Style="{StaticResource ModuleHeader}" />
 <GridEx ColumnCount="2" StarColumns="1" RowCount="8" AutoLayoutColumns="2">
 <Grid.Resources>
 <Style TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}" />
