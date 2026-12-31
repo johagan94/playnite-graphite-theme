@@ -1,6 +1,10 @@
 # Graphite for Playnite
 
-Graphite 2.3.0 is a dark desktop theme for Playnite. It keeps the full box front visible, with a restrained backdrop, readable descriptions, and game information beside the overview.
+This branch previews **2.3.1**. The current stable tag is [v2.3.0](https://github.com/johagan94/playnite-graphite-theme/tree/v2.3.0).
+
+Graphite is a dark desktop theme for Playnite. It keeps the full box front visible, with a restrained backdrop, readable descriptions, and game information beside the overview.
+
+[Compatibility](COMPATIBILITY.md) · [Testing](TESTING.md) · [Roadmap](ROADMAP.md) · [Backlog](BACKLOG.md) · [Design](DESIGN.md) · [Decisions](DECISIONS.md) · [Progress](PROGRESS.md) · [Handoff](HANDOFF.md)
 
 ## Install
 
@@ -15,7 +19,7 @@ For local development, review `setup-devlink.ps1` before running it. It links th
 ## What's in 2.3
 
 - A subdued header with proportional cover art, a wrapping action row and a visible title filter.
-- Distinct About This Game and Details panels with Recent Activity and larger description text.
+- Distinct Description and Details panels with Recent Activity and larger description text.
 - Recycled scrolling containers and lightweight list icons. The selected cover retains high-quality scaling.
 - Optional offline duration and score panel. Missing data gets a compact prompt when the entire panel is empty.
 - Optional achievement grid and extra metadata logo support.

@@ -1,5 +1,14 @@
 # Graphite release history
 
+## 2.3.1 preview · unreleased
+
+- Restore native score controls in Details. Honour native visibility settings when the optional panel is absent. Collapse empty description space and retain title wrapping.
+- Let toolbar search contract before commands disappear. Improve keyboard access, Play focus and missing cover labels. Respect individual time visibility settings in Grid.
+- Move optional library loading off the UI thread, report unavailable collections, reject duplicate identifiers, and search linked edition names without title-specific rules.
+- Preserve hash-prefixed titles, bound thumbnail decoding and invalidate the cache when length or timestamp changes.
+- Add isolated Desktop profiles, a synthetic WPF test harness, static validation and pinned Windows CI. The optional development link now refuses to replace another junction.
+- See [validation results](PROGRESS.md) for limitations, including cold archive indexing cost.
+
 ## 2.3.0
 
 ### Desktop

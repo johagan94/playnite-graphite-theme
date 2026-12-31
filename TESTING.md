@@ -1,0 +1,33 @@
+# Regression testing
+
+Use PowerShell 7 on Windows. Start in the repository root. The theme and optional plugin have independent build paths.
+
+~~~powershell
+$playnite = Join-Path $env:LOCALAPPDATA Playnite
+$out = New-Item -Type Directory (Join-Path $env:TEMP ('GraphitePack-' + [guid]::NewGuid()))
+& "$playnite\Toolbox.exe" pack "$PWD\source" $out.FullName
+$pkg = (Get-ChildItem $out -Filter '*.pthm').FullName
+.\tools\Validate.ps1 -Package $pkg
+.\offline\build.ps1 -PlayniteDir $playnite -Test
+~~~
+
+Pass the actual program directory if portable. CI uses tools/Test-Sdk.ps1 with a checksum-pinned SDK package from NuGet and a synthetic fixture. The smoke harness exercises parsing, duplicate rejection, ID and alias handling, WPF resources, rating preservation with a missing export, duration boundaries and image invalidation. The full workload adds -DataDir and optional -CoverTestDir as described in [the plugin guide](offline/README.md). Keep these private. Report first-read time, first query, warm median and p95 per collection separately. Test both original and changed builds under equivalent load. A synthetic timing is not representative of the large library.
+
+## Isolated application tests
+
+Close Playnite through its normal menu and wait for the process to exit. The [command line](https://api.playnite.link/docs/manual/advanced/cmdlineArguments.html) targets a single running instance. Run one case at a time. Choose only a locally built, validated package. These scripts never copy a live database.
+
+~~~powershell
+$dir = .\tools\New-TestProfile.ps1 -PlayniteDir $playnite -Package $pkg -Width 1080 -Height 720
+& "$playnite\Playnite.DesktopApp.exe" --userdatadir $dir --hidesplashscreen
+~~~
+
+1. Verify the empty profile loads with no plugin, no startup recovery dialog and no errors in its own playnite.log. Verify the redirected database path, retained theme ID and clean shutdown. First-run creation of fullscreen settings can log warnings.
+2. Repeat with -Fixture. This builds a test-only SDK plugin inside a fresh marked directory. The plugin seeds two games only when the local database is empty and exports fixture.png. Check both titles. For repeatable screenshots, close Playnite, set LastSelectedGame in the test config to the first or second line of fixture.ids and reopen with the same --userdatadir. Verify the synthetic title wraps and scores read 95, 86, 72 for user, critic and community respectively. The empty game should show one full-width card. Disable native scores and check they disappear. Repeat with -View 1 for Grid at 1420 × 900. Never install the fixture in a real profile.
+3. Reopen the packaged theme with Graphite Offline installed separately. Test a missing file, invalid data, no match and an exact numeric # ID. Try a hash-prefixed title, a regional alias and a source ID with multiple editions. Change collection and length while typing. Clear resets both. Verify Ctrl+F, Down, Enter and Escape. Enter on a selected library row must select without starting a game.
+4. Compare a 30-title selection workload in Details and Grid across local, unavailable and remote covers. Record cold versus warm frame timing, process memory and invalidation. Test high DPI, keyboard-only cancellation of a long task, controller mappings where available and upgrade from the last tagged package.
+5. Check git diff --check and the package manifest before publishing. If the smoke test fails, preserve the temporary logs, exit normally, choose the prior theme and restore the prior extension directory as one unit. Keep the user's database in place.
+
+## Third-party HLTB performance
+
+For a large library, inspect **Currently filtered games used** on the stock HowLongToBeat Playnite data tab. With this setting on, [the plugin filter](https://github.com/Lacro59/playnite-howlongtobeat-plugin/blob/master/source/Views/HowLongToBeatUserView.xaml.cs) requests [Playnite's FilteredGames list](https://github.com/JosefNemec/Playnite/blob/master/source/Playnite.DesktopApp/Api/MainViewAPI.cs) per row. The getter enumerates the view. This can occupy the UI thread for minutes. Disable the checkbox and use the tab's save button to keep the full cached list independent of the current Playnite view. Recheck after restarting. Do not deliberately repeat this stall on an active user's library. No online login is needed for this test.
