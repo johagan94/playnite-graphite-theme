@@ -19,12 +19,16 @@ if (-not (Test-Path $repoSource)) { throw "Missing theme source folder: $repoSou
 
 New-Item -ItemType Directory -Force $themesDir | Out-Null
 
-if (Test-Path $link) {
-    $item = Get-Item $link -Force
-    if ($item.LinkType) {
-        $item.Delete()
-    } else {
-        throw "$link already exists and is a real folder (not a link). Move/remove it first."
+$id = (Select-String -LiteralPath "$repoSource\theme.yaml" -Pattern '^Id: (.+)$').Matches[0].Groups[1].Value.Trim()
+foreach ($folder in Get-ChildItem -LiteralPath $themesDir -Directory -Force) {
+    $manifest = Join-Path $folder.FullName 'theme.yaml'
+    if ($folder.FullName -eq $link -and $folder.LinkType -eq 'Junction' -and $folder.Target -eq $repoSource) {
+        Write-Host 'Development junction already exists.'
+        return
+    }
+    if ($folder.FullName -eq $link -or ((Test-Path -LiteralPath $manifest) -and
+        (Select-String -LiteralPath $manifest -SimpleMatch "Id: $id" -Quiet))) {
+        throw "Existing theme or conflicting path at $($folder.FullName). Use a separate test profile."
     }
 }
 

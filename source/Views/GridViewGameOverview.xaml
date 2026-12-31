@@ -82,19 +82,9 @@
                                             Content="{DynamicResource LOCMoreAction}"
                                             Height="40" Grid.Column="1" Margin="10,0,0,0" />
                                     <Button x:Name="PART_ButtonEditGame" Grid.Column="2"
-                                            Margin="10,0,5,0" Height="40" Focusable="False"
-                                            Content="&#xeded;" FontFamily="{DynamicResource FontIcoFont}">
-                                        <Button.Style>
-                                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                                <Setter Property="Visibility" Value="Hidden" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Grid}}"  Value="True">
-                                                        <Setter Property="Visibility" Value="Visible" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Button.Style>
-                                    </Button>
+                                            Margin="10,0,5,0" Height="40" ToolTip="{DynamicResource LOCEditGame}"
+                                            AutomationProperties.Name="{DynamicResource LOCEditGame}"
+                                            Content="&#xeded;" FontFamily="{DynamicResource FontIcoFont}" />
                                 </Grid>
 
                                 <ScrollViewer DockPanel.Dock="Top" HorizontalAlignment="Stretch"
@@ -116,7 +106,7 @@
 
                                             <GridEx Margin="0,5,0,10"
                                                     ColumnCount="2" StarColumns="1"
-                                                    RowCount="26" AutoLayoutColumns="2">
+                                                    RowCount="25" AutoLayoutColumns="2">
                                                 <Grid.Resources>
                                                     <Style TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}" />
                                                 </Grid.Resources>
@@ -200,16 +190,48 @@
                                             </GridEx>
                                         </StackPanel>
                                         
-                                        <StackPanel Margin="6,10" DockPanel.Dock="Top">
- <StackPanel Visibility="{PluginSettings Plugin=HowLongToBeat, Path=HasData, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
- <TextBlock Text="COMPLETION TIMES" Foreground="#D0D6DE" FontWeight="SemiBold" Margin="0,0,0,8"/>
-
- <TextBlock Foreground="#EEEEEE" TextWrapping="Wrap"><Run Text="Main   "/><Run Text="{PluginSettings Plugin=HowLongToBeat, Path=MainStoryFormat, FallbackValue='—'}"/><Run Text="     Extras   "/><Run Text="{PluginSettings Plugin=HowLongToBeat, Path=MainExtraFormat, FallbackValue='—'}"/></TextBlock>
- </StackPanel>
- <StackPanel Visibility="{PluginSettings Plugin=PlayniteAchievements, Path=ModernTheme.HasAchievements, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
- <TextBlock Text="ACHIEVEMENTS" Foreground="#D0D6DE" FontWeight="SemiBold" Margin="0,16,0,8"/>
- <ProgressBar Height="8" Maximum="{PluginSettings Plugin=PlayniteAchievements, Path=ModernTheme.AchievementCount, FallbackValue=1}" Value="{PluginSettings Plugin=PlayniteAchievements, Path=ModernTheme.UnlockedCount, FallbackValue=0}" />
- </StackPanel></StackPanel><StackPanel Name="PART_ElemNotes" DockPanel.Dock="Top"
+                                        <StackPanel DockPanel.Dock="Top">
+                                            <StackPanel Visibility="{PluginSettings Plugin=HowLongToBeat, Path=HasData, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <StackPanel.Resources>
+                                                    <Style x:Key="TimeValue" TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                                        <Setter Property="TextAlignment" Value="Right"/>
+                                                        <Setter Property="Margin" Value="0,0,0,6"/>
+                                                        <Style.Triggers>
+                                                            <Trigger Property="Text" Value="">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </StackPanel.Resources>
+                                                <DockPanel Margin="6,0"
+                                                           Visibility="{PluginSettings Plugin=HowLongToBeat, Path=ShowMainTime, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                    <TextBlock Text="Main story" Margin="0,0,12,0" Foreground="{DynamicResource TextBrushDarker}"
+                                                               Visibility="{Binding ElementName=TimeMainStoryFormat, Path=Visibility}"/>
+                                                    <TextBlock x:Name="TimeMainStoryFormat" Style="{StaticResource TimeValue}"
+                                                               Text="{PluginSettings Plugin=HowLongToBeat, Path=MainStoryFormat, FallbackValue=''}"/>
+                                                </DockPanel>
+                                                <DockPanel Margin="6,0"
+                                                           Visibility="{PluginSettings Plugin=HowLongToBeat, Path=ShowExtraTime, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                    <TextBlock Text="Main + extras" Margin="0,0,12,0" Foreground="{DynamicResource TextBrushDarker}"
+                                                               Visibility="{Binding ElementName=TimeMainExtraFormat, Path=Visibility}"/>
+                                                    <TextBlock x:Name="TimeMainExtraFormat" Style="{StaticResource TimeValue}"
+                                                               Text="{PluginSettings Plugin=HowLongToBeat, Path=MainExtraFormat, FallbackValue=''}"/>
+                                                </DockPanel>
+                                                <DockPanel Margin="6,0"
+                                                           Visibility="{PluginSettings Plugin=HowLongToBeat, Path=ShowCompletionistTime, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                    <TextBlock Text="Completionist" Margin="0,0,12,0" Foreground="{DynamicResource TextBrushDarker}"
+                                                               Visibility="{Binding ElementName=TimeCompletionistFormat, Path=Visibility}"/>
+                                                    <TextBlock x:Name="TimeCompletionistFormat" Style="{StaticResource TimeValue}"
+                                                               Text="{PluginSettings Plugin=HowLongToBeat, Path=CompletionistFormat, FallbackValue=''}"/>
+                                                </DockPanel>
+                                            </StackPanel>
+                                            <StackPanel Margin="6,10" Visibility="{PluginSettings Plugin=PlayniteAchievements, Path=ModernTheme.HasAchievements, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <TextBlock Text="{DynamicResource LOCCommonLinksAchievements}" Foreground="#D0D6DE" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                                <ProgressBar Height="8" Maximum="{PluginSettings Plugin=PlayniteAchievements, Path=ModernTheme.AchievementCount, FallbackValue=1}" Value="{PluginSettings Plugin=PlayniteAchievements, Path=ModernTheme.UnlockedCount, FallbackValue=0}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <StackPanel Name="PART_ElemNotes" DockPanel.Dock="Top"
                                                     Margin="5,0,5,15">
                                             <TextBlock Text="{DynamicResource LOCNotesLabel}"
                                                        Style="{DynamicResource BaseTextBlockStyle}" />

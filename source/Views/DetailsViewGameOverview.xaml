@@ -64,15 +64,12 @@ Visibility="{PluginSettings Plugin=ExtraMetadataLoader, Path=IsLogoAvailable, Fa
 </Style>
 </Grid.Style>
 
-<StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-
 <TextBlock Name="PART_TextDisplayName" FontFamily="{DynamicResource FontFamily}"
 FontWeight="SemiBold" FontSize="38"
 TextAlignment="Left" TextWrapping="Wrap" VerticalAlignment="Center"
 Foreground="{DynamicResource TextBrush}">
 
 </TextBlock>
-</StackPanel>
 </Grid>
 
 <WrapPanel HorizontalAlignment="Left" Margin="0,10,0,0">
@@ -90,7 +87,8 @@ Foreground="{DynamicResource TextBrush}">
 <Button Name="PART_ButtonContextAction" Width="150" Height="44" Margin="10,0,0,0" />
 <Button Name="PART_ButtonMoreActions" Content="{DynamicResource LOCMoreAction}"
 Width="120" Height="44" Margin="10,0,0,0" />
-<Button x:Name="PART_ButtonEditGame" Margin="10,0,0,0" Height="44" Width="44" Focusable="False"
+<Button x:Name="PART_ButtonEditGame" Margin="10,0,0,0" Height="44" Width="44"
+ToolTip="{DynamicResource LOCEditGame}" AutomationProperties.Name="{DynamicResource LOCEditGame}"
 Content="&#xeded;" FontFamily="{DynamicResource FontIcoFont}" />
 </WrapPanel>
 </StackPanel>
@@ -116,14 +114,37 @@ Content="&#xeded;" FontFamily="{DynamicResource FontIcoFont}" />
 <Setter Property="VerticalAlignment" Value="Stretch" />
 </Style>
 </StackPanel.Resources>
-<ContentControl x:Name="Graphite_Insights" MinHeight="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,15"/>
+<ContentControl x:Name="Graphite_Insights" MinHeight="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+    <ContentControl.Style>
+        <Style TargetType="ContentControl">
+            <Style.Triggers>
+                <Trigger Property="HasContent" Value="True">
+                    <Setter Property="Margin" Value="0,0,0,15"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </ContentControl.Style>
+</ContentControl>
 <Grid>
-<Grid.ColumnDefinitions><ColumnDefinition Width="1.65*"/><ColumnDefinition Width="*" MinWidth="272"/></Grid.ColumnDefinitions>
-<Border Style="{StaticResource ModuleCard}" Margin="0,0,7,0">
+<Grid.ColumnDefinitions><ColumnDefinition Width="1.65*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+<Border x:Name="DescriptionCard" Margin="0,0,7,0">
+    <Border.Style>
+        <Style TargetType="Border" BasedOn="{StaticResource ModuleCard}">
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding ElementName=PART_ElemDescription, Path=Visibility}" Value="Collapsed"/>
+                        <Condition Binding="{Binding ElementName=PART_ElemNotes, Path=Visibility}" Value="Collapsed"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Border.Style>
 <StackPanel><StackPanel Name="PART_ElemDescription" Margin="0">
-<TextBlock Text="ABOUT THIS GAME" Style="{StaticResource ModuleHeader}" />
+<TextBlock Text="{DynamicResource LOCGameDescriptionTitle}" Style="{StaticResource ModuleHeader}" />
 <HtmlTextView Name="PART_HtmlDescription"
-HtmlFontSize="16"
+Margin="0,0,8,0" HtmlFontSize="16"
 HtmlFontFamily="{DynamicResource FontFamily}"
 HtmlForeground="{DynamicResource TextColor}"
 LinkForeground="{DynamicResource GlyphColor}"
@@ -137,10 +158,23 @@ Visibility="{Binding ElementName=PART_ElemNotes, Path=Visibility}" />
 AcceptsReturn="True" TextWrapping="Wrap" Margin="-1,0,-1,0" Padding="0"/>
 </StackPanel>
 </StackPanel></Border>
-<Border Grid.Column="1" Style="{StaticResource ModuleCard}" Margin="7,0,0,0">
+<Border>
+    <Border.Style>
+        <Style TargetType="Border" BasedOn="{StaticResource ModuleCard}">
+            <Setter Property="Grid.Column" Value="1"/>
+            <Setter Property="Margin" Value="7,0,0,0"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ElementName=DescriptionCard, Path=Visibility}" Value="Collapsed">
+                    <Setter Property="Grid.Column" Value="0"/>
+                    <Setter Property="Grid.ColumnSpan" Value="2"/>
+                    <Setter Property="Margin" Value="0"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Border.Style>
 <StackPanel VerticalAlignment="Top">
-<TextBlock Text="DETAILS" Style="{StaticResource ModuleHeader}" />
-<GridEx ColumnCount="2" StarColumns="1" RowCount="8" AutoLayoutColumns="2">
+<TextBlock Text="{DynamicResource LOCGameDetails}" Style="{StaticResource ModuleHeader}" />
+<GridEx ColumnCount="2" StarColumns="1" RowCount="9" AutoLayoutColumns="2">
 <Grid.Resources>
 <Style TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}" />
 <Style TargetType="Label" BasedOn="{StaticResource {x:Type Label}}">
@@ -161,13 +195,41 @@ AcceptsReturn="True" TextWrapping="Wrap" Margin="-1,0,-1,0" Padding="0"/>
 <ItemsControl Name="PART_ItemsSeries" />
 <Label Name="PART_ElemSource" Content="{DynamicResource LOCSourceLabel}" />
 <Button Name="PART_ButtonSource" VerticalAlignment="Center" />
+<Label Name="PART_ElemUserScore" Content="{DynamicResource LOCUserScore}" />
+<TextBlock Name="PART_TextUserScore" Style="{DynamicResource TextBlockGameScore}" VerticalAlignment="Center" />
 <Label Name="PART_ElemPlayTime" Content="{DynamicResource LOCTimePlayed}" />
 <TextBlock Name="PART_TextPlayTime" VerticalAlignment="Center" />
 <Label Name="PART_ElemLastPlayed" Content="{DynamicResource LOCLastPlayed}" />
 <TextBlock Name="PART_TextLastActivity" VerticalAlignment="Center" />
 <Label Name="PART_ElemRecentActivity" Content="{DynamicResource LOCRecentActivityLabel}" />
 <TextBlock Name="PART_TextRecentActivity" VerticalAlignment="Center" TextWrapping="Wrap" />
-</GridEx></StackPanel></Border>
+</GridEx>
+<!-- Playnite owns value formatting and empty-field visibility. The optional
+     insights card replaces only the two scores that it renders itself. -->
+<StackPanel>
+    <StackPanel.Style>
+        <Style TargetType="StackPanel">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ElementName=Graphite_Insights, Path=HasContent}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </StackPanel.Style>
+    <GridEx ColumnCount="2" StarColumns="1" RowCount="2" AutoLayoutColumns="2">
+        <Grid.Resources>
+            <Style TargetType="Label" BasedOn="{StaticResource {x:Type Label}}">
+                <Setter Property="Margin" Value="0,5,16,5"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextBrushDarker}"/>
+            </Style>
+        </Grid.Resources>
+        <Label Name="PART_ElemCriticScore" Content="{DynamicResource LOCCriticScore}"/>
+        <TextBlock Name="PART_TextCriticScore" Style="{DynamicResource TextBlockGameScore}" VerticalAlignment="Center"/>
+        <Label Name="PART_ElemCommunityScore" Content="{DynamicResource LOCCommunityScore}"/>
+        <TextBlock Name="PART_TextCommunityScore" Style="{DynamicResource TextBlockGameScore}" VerticalAlignment="Center"/>
+    </GridEx>
+</StackPanel>
+</StackPanel></Border>
 </Grid>
 <Border Margin="0,15,0,0">
 <Border.Style>
@@ -181,7 +243,7 @@ AcceptsReturn="True" TextWrapping="Wrap" Margin="-1,0,-1,0" Padding="0"/>
 <DockPanel x:Name="AchSection">
 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
 <StackPanel Orientation="Horizontal">
-<TextBlock Text="ACHIEVEMENTS" Style="{StaticResource ModuleHeader}" Margin="0" />
+<TextBlock Text="{DynamicResource LOCCommonLinksAchievements}" Style="{StaticResource ModuleHeader}" Margin="0" />
 <TextBlock Style="{StaticResource ModuleHeader}" Margin="10,0,0,0"
 Text="{PluginSettings Plugin=PlayniteAchievements, Path=UnlockedCount, FallbackValue=''}" />
 <TextBlock Style="{StaticResource ModuleHeader}" Margin="3,0,0,0" Text="/" />

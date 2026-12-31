@@ -17,7 +17,10 @@
                         <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True" />
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsEnabled" Value="True" />
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="DefaultBorder" Property="BorderBrush" Value="{DynamicResource TextBrushDark}" />
+                            <Setter TargetName="DefaultBorder" Property="BorderThickness" Value="3" />
+                        </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" TargetName="Grid" Value="0.5" />
                         </Trigger>
