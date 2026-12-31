@@ -1,0 +1,20 @@
+name: Graphite validation
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate theme and optional integration contracts
+        shell: pwsh
+        run: ./tools/Validate.ps1
+      - name: Compile extension and run synthetic WPF tests
+        shell: pwsh
+        run: ./tools/Test-Sdk.ps1
