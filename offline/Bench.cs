@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Automation;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using GraphiteLocal;
@@ -34,6 +35,68 @@ class Bench {
    if(second==CoverPreview.Load(path))throw new Exception("Timestamp invalidation");
    Console.WriteLine("Preview bounds, no upscaling, cache hits, timestamp and length invalidation passed.");
   }finally{File.Delete(path);}
+ }
+ static void RenderFixture(Window win,int width,int height,string state){
+  // Render only the artificial rows built by CheckResults into the isolated test directory.
+  var area=(FrameworkElement)win.Content;
+  var image=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);
+  var visual=new DrawingVisual();
+  using(var dc=visual.RenderOpen()){
+   dc.DrawRectangle(win.Background,null,new Rect(0,0,width,height));
+   dc.DrawRectangle(new VisualBrush(area){AutoLayoutContent=false},null,new Rect(area.Margin.Left,area.Margin.Top,area.ActualWidth,area.ActualHeight));
+  }
+  image.Render(visual);
+  var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(image));
+  string file=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"results-"+width+"-"+state+".png");
+  using(var stream=File.Create(file))encoder.Save(stream);
+ }
+ static void CheckResults(Window win){
+  // Exercise actual item containers without showing a window or opening a library.
+  var area=(FrameworkElement)win.Content;
+  var list=(ListBox)win.FindName("Results");
+  var empty=(FrameworkElement)win.FindName("NoResults");
+  var reset=(Button)win.FindName("ResetSearch");
+  ((TextBlock)win.FindName("Context")).Text="From your library   /   Sample   ·   Console";
+  var query=(TextBox)win.FindName("Query");
+  ((Button)win.FindName("Linked")).Content="#123";
+  if(AutomationProperties.GetName(list)==""||AutomationProperties.GetName((TextBox)win.FindName("Query"))=="")
+   throw new Exception("Missing search labels");
+  foreach(int width in new[]{830,1120}){
+   int height=width==830?480:680;
+   Browser.AdaptHeight(win,height);
+   Action layout=delegate{
+    area.Width=width-area.Margin.Left-area.Margin.Right;area.Height=height-area.Margin.Top-area.Margin.Bottom;
+    area.Measure(new Size(width,height));area.Arrange(new Rect(0,0,width,height));area.UpdateLayout();
+    if(Math.Abs(area.ActualWidth+area.Margin.Left+area.Margin.Right-width)>1 ||
+       Math.Abs(area.ActualHeight+area.Margin.Top+area.Margin.Bottom-height)>1)throw new Exception("Wrong result viewport");
+   };
+   query.Text="Sample";
+   empty.Visibility=Visibility.Collapsed;
+   list.ItemsSource=new[]{new[]{"Sample","Console","1999","1h","2h","3h"}};
+   ((TextBlock)win.FindName("Count")).Text="1 of 2 games   ·   All lengths";
+   ((TextBlock)win.FindName("TitleLine")).Text="Sample   ·   Console   ·   1999";
+   list.SelectedIndex=0;layout();
+   RenderFixture(win,width,height,"selected");
+   var row=(ListBoxItem)list.ItemContainerGenerator.ContainerFromIndex(0);
+   if(row==null||AutomationProperties.GetName(row)!="Sample, Console. Main 1h, with extras 2h, completionist 3h")
+    throw new Exception("Result accessible name: "+(row==null?"missing container":AutomationProperties.GetName(row)));
+   if(((Border)row.Template.FindName("FocusRing",row)).Visibility!=Visibility.Collapsed)
+    throw new Exception("Selection alone must not mark keyboard focus");
+   list.ItemsSource=null;
+   foreach(bool limited in new[]{true,false}){
+    ((TextBlock)win.FindName("Count")).Text=limited?"0 of 2 games   ·   Main story up to 1 h":"0 of 2 games   ·   All lengths";
+    ((TextBlock)win.FindName("TitleLine")).Text="";
+    Browser.ShowEmpty(win,limited);layout();
+    RenderFixture(win,width,height,limited?"limited":"empty");
+    if(empty.Visibility!=Visibility.Visible||empty.ActualHeight>list.ActualHeight||empty.ActualWidth>list.ActualWidth||
+       (string)reset.Content!=(limited?"Remove time limit":"Clear search"))
+     throw new Exception("Empty results layout or action");
+    int limit=limited?60:0;
+    Browser.ResetEmpty(query,ref limit);
+    if(limit!=0||query.Text!=(limited?"Sample":""))throw new Exception("Wrong empty state reset");
+   }
+  }
+  Console.WriteLine("Result labels and both empty states passed at two widths.");
  }
  static void CheckSnapshots() {
   string path=Path.Combine(Path.GetDirectoryName(typeof(Bench).Assembly.Location),Guid.NewGuid().ToString("N")+".fixture");
@@ -142,7 +205,10 @@ class Bench {
    Console.WriteLine("Library load and validation {0:F2}ms",readTimer.Elapsed.TotalMilliseconds);
    if(!snapshot.Available||snapshot.Notice!="")throw new Exception("Check library export: "+snapshot.Notice);
    if(!Idx.Times.Value.Available||Idx.Times.Value.Notice!="")throw new Exception("Check archive export: "+Idx.Times.Value.Notice);
-   foreach(var data in new[]{Idx.Games.Value,Idx.Archive.Value}){
+   foreach(var collection in new[]{Idx.Games,Idx.Archive}){
+    readTimer.Restart();
+    var data=collection.Value;
+    Console.WriteLine("{0} rows built in {1:F2} ms",data.Length,readTimer.Elapsed.TotalMilliseconds);
     int previous=0;
     foreach(int n in new[]{60,180,480}){
      var group=data.Where(x=>Browser.Fits(x.minutes,n)).ToList();
@@ -164,6 +230,7 @@ class Bench {
     Console.WriteLine("Cached 32 covers in {0:F2}ms",sw.Elapsed.TotalMilliseconds);
    }
    Test(Idx.Games.Value);Test(Idx.Archive.Value);
+   CheckResults(win);
    var groups=Idx.Games.Value.Where(r=>r.d[6]!="").GroupBy(r=>r.d[6]).ToArray();
    foreach(var g in groups)if(!g.SequenceEqual(Idx.Search(Idx.Games.Value,"#"+g.Key)))throw new Exception("Edition mismatch");
    Console.WriteLine("Verified all {0} linked IDs, including {1} shared by multiple games",groups.Length,groups.Count(g=>g.Count()>1));

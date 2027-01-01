@@ -53,6 +53,21 @@ namespace GraphiteLocal {
   static Window active;
   internal static readonly int[] Limits={0,60,180,480};
   internal static bool Fits(int mins,int limit){return limit==0 || (mins>0 && mins<=limit);}
+  internal static void ResetEmpty(TextBox query,ref int limit){
+   if(limit!=0)limit=0;else query.Clear();
+  }
+  internal static void AdaptHeight(Window win,double height){
+   bool compact=height<640;
+   ((TextBlock)win.FindName("Eyebrow")).Visibility=compact?Visibility.Collapsed:Visibility.Visible;
+   ((TextBlock)win.FindName("Heading")).FontSize=compact?20:30;
+  }
+  internal static void ShowEmpty(Window win,bool limited){
+   ((TextBlock)win.FindName("NoResultsTitle")).Text=limited?"No matches within this time limit":"No matching games";
+   ((TextBlock)win.FindName("NoResultsHelp")).Text=limited?
+    "Games without a main story estimate are excluded.":"Try a shorter title, a regional name or an exact #HLTB ID.";
+   ((Button)win.FindName("ResetSearch")).Content=limited?"Remove time limit":"Clear search";
+   ((FrameworkElement)win.FindName("NoResults")).Visibility=Visibility.Visible;
+  }
   public static void Show(Game game,Snapshot data){
    if(active!=null)active.Close();
    var win=(Window)Index.View("View");active=win;
@@ -78,6 +93,7 @@ namespace GraphiteLocal {
    int generation=0,selection=0,limit=0;bool closed=false,ready=false;Guid? target=null;
    string editionId=null;
    Action invalidate=delegate {
+    ((FrameworkElement)win.FindName("NoResults")).Visibility=Visibility.Collapsed;
     ready=false;selection++;target=null;editionId=null;
     view.IsEnabled=false;list.IsEnabled=false;
    };
@@ -109,7 +125,7 @@ namespace GraphiteLocal {
      if(result.Count>0) {
       list.SelectedIndex=Math.Max(0,seed==null?-1:result.FindIndex(r=>mode?r[6]==seed[6]&&r[6]!="":r==seed));
       list.ScrollIntoView(list.SelectedItem);
-     }else{title.Text="No matching games";detail.Text="Try a shorter title or reset the time limit.";}
+     }else{title.Text=detail.Text="";ShowEmpty(win,max!=0);}
     }catch(Exception ex){if(closed||request!=generation)return;Native.Log(ex);list.ItemsSource=null;count.Text="Index unavailable";detail.Text="Check the local data files.";}
    };
    list.SelectionChanged+=async delegate {
@@ -174,11 +190,11 @@ namespace GraphiteLocal {
    archive.Click+=delegate{all=true;refresh();};
    foreach(var btn in bands){var b=btn;b.Click+=delegate{limit=Limits[Array.IndexOf(bands,b)];refresh();};}
    ((Button)win.FindName("Clear")).Click+=delegate{limit=0;query.Clear();query.Focus();refresh();};
-   win.SizeChanged+=delegate{
-    bool compact=win.ActualHeight<640;
-    ((TextBlock)win.FindName("Eyebrow")).Visibility=compact?Visibility.Collapsed:Visibility.Visible;
-    ((TextBlock)win.FindName("Heading")).FontSize=compact?20:30;
+   ((Button)win.FindName("ResetSearch")).Click+=delegate{
+    ResetEmpty(query,ref limit);
+    query.Focus();refresh();
    };
+   win.SizeChanged+=delegate{AdaptHeight(win,win.ActualHeight);};
    win.Loaded+=delegate{refresh();query.Focus();query.SelectAll();};
    win.PreviewKeyDown+=(s,e)=>{
     if(e.Key==Key.Escape){e.Handled=true;win.Close();}

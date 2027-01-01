@@ -16,11 +16,37 @@
  </ControlTemplate></Setter.Value></Setter>
 </Style>
 <Style TargetType="Button"><Setter Property="Background" Value="#252931"/><Setter Property="Foreground" Value="#F4F5F8"/><Setter Property="Padding" Value="16,7"/><Setter Property="Margin" Value="6,0,0,0"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Name="bg" CornerRadius="5" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter TargetName="bg" Property="Opacity" Value="0.38"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Background" Value="#454E5D"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bg" Property="Background" Value="#46505D"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
-<Style TargetType="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border Name="bg" Background="Transparent" Padding="14,10" BorderBrush="#24272E" BorderThickness="0,0,0,1"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter TargetName="bg" Property="Opacity" Value="0.38"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Background" Value="#20242A"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="bg" Property="Background" Value="#343A44"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType="ListBoxItem">
+ <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+ <Setter Property="AutomationProperties.Name">
+  <Setter.Value>
+   <MultiBinding StringFormat="{}{0}, {1}. Main {2}, with extras {3}, completionist {4}">
+    <Binding Path="[0]"/><Binding Path="[1]"/><Binding Path="[3]"/><Binding Path="[4]"/><Binding Path="[5]"/>
+   </MultiBinding>
+  </Setter.Value>
+ </Setter>
+ <Setter Property="Template"><Setter.Value>
+  <ControlTemplate TargetType="ListBoxItem">
+   <Grid>
+    <Border Name="bg" Background="Transparent" Padding="14,10" BorderBrush="#24272E" BorderThickness="0,0,0,1">
+     <ContentPresenter/>
+    </Border>
+    <Border Name="FocusRing" IsHitTestVisible="False" BorderThickness="2" BorderBrush="#D1D9E6"
+            CornerRadius="3" Visibility="Collapsed"/>
+   </Grid>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bg" Property="Opacity" Value="0.38"/></Trigger>
+    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Background" Value="#20242A"/></Trigger>
+    <Trigger Property="IsSelected" Value="True"><Setter TargetName="bg" Property="Background" Value="#343A44"/></Trigger>
+    <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="FocusRing" Property="Visibility" Value="Visible"/></Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate>
+ </Setter.Value></Setter>
+</Style>
 </Window.Resources>
 <Grid Margin="26,20"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <StackPanel><TextBlock Name="Eyebrow" Text="O F F L I N E    L I B R A R Y" FontSize="11" Foreground="#B7BECB" FontWeight="SemiBold"/><TextBlock Name="Heading" Text="Completion times" FontWeight="SemiBold" FontSize="30" Margin="0,2,0,4"/><TextBlock Name="Context" Foreground="#BCC3CE" TextTrimming="CharacterEllipsis"/></StackPanel>
-<DockPanel Grid.Row="1" Margin="0,12,0,10"><Button DockPanel.Dock="Right" Name="Clear">Clear</Button><Button DockPanel.Dock="Right" Name="All">HLTB archive</Button><Button DockPanel.Dock="Right" Name="Library">My library</Button><Button DockPanel.Dock="Right" Name="Linked" ToolTip="View the exact linked HLTB record in the archive"/><TextBox Name="Query" FontSize="16" VerticalContentAlignment="Center" Height="40" Background="#1D2026" Foreground="White" CaretBrush="White" Padding="12,0" BorderBrush="#707889" ToolTip="Search by title or #HLTB ID. Accents and punctuation are optional."/></DockPanel>
+<DockPanel Grid.Row="1" Margin="0,12,0,10"><Button DockPanel.Dock="Right" Name="Clear">Clear</Button><Button DockPanel.Dock="Right" Name="All">HLTB archive</Button><Button DockPanel.Dock="Right" Name="Library">My library</Button><Button DockPanel.Dock="Right" Name="Linked" ToolTip="View the exact linked HLTB record in the archive"/><TextBox Name="Query" AutomationProperties.Name="Search by title or HLTB ID" FontSize="16" VerticalContentAlignment="Center" Height="40" Background="#1D2026" Foreground="White" CaretBrush="White" Padding="12,0" BorderBrush="#707889" ToolTip="Search by title or #HLTB ID. Accents and punctuation are optional."/></DockPanel>
 <StackPanel Grid.Row="2">
  <WrapPanel Margin="0,0,0,10" Height="36">
  <TextBlock Text="Main story" VerticalAlignment="Center" Foreground="#BFC2C8" Margin="0,0,8,0"/>
@@ -28,10 +54,15 @@
  <Button Name="Band2" Content="Up to 3 h"/><Button Name="Band3" Content="Up to 8 h"/>
  </WrapPanel>
  <Grid Margin="14,0,31,8"><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="1.4*"/><ColumnDefinition Width="95"/><ColumnDefinition Width="95"/><ColumnDefinition Width="102"/></Grid.ColumnDefinitions><TextBlock Text="Title"/><TextBlock Text="Platform" Grid.Column="1"/><TextBlock Text="Main" Grid.Column="2"/><TextBlock Text="+ Extras" Grid.Column="3"/><TextBlock Text="Complete" Grid.Column="4"/></Grid></StackPanel>
-<ListBox Name="Results" Grid.Row="3" Background="#14161B" Foreground="#EDF0F5" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Visible" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling">
+<ListBox Name="Results" AutomationProperties.Name="Completion times" Grid.Row="3" Background="#14161B" Foreground="#EDF0F5" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Visible" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling">
 <ListBox.ItemTemplate><DataTemplate><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="1.4*"/><ColumnDefinition Width="95"/><ColumnDefinition Width="95"/><ColumnDefinition Width="102"/></Grid.ColumnDefinitions>
 <TextBlock Text="{Binding [0]}" Margin="0,0,14,0" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/><TextBlock Text="{Binding [1]}" Grid.Column="1" Foreground="#B7BECB" Margin="0,0,14,0" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding [3]}" Grid.Column="2"/><TextBlock Text="{Binding [4]}" Grid.Column="3"/><TextBlock Text="{Binding [5]}" Grid.Column="4"/>
 </Grid></DataTemplate></ListBox.ItemTemplate></ListBox>
+<StackPanel Grid.Row="3" Name="NoResults" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center">
+ <TextBlock Name="NoResultsTitle" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+ <TextBlock Name="NoResultsHelp" Foreground="#BEC5D0" Margin="0,6,0,14" HorizontalAlignment="Center"/>
+ <Button Name="ResetSearch" HorizontalAlignment="Center" Margin="0"/>
+</StackPanel>
 <Grid Grid.Row="4" Margin="0,10,0,0">
  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
  <Image Name="Cover" MaxWidth="114" MaxHeight="86" Stretch="Uniform" Visibility="Collapsed" Margin="0,0,16,0"/>

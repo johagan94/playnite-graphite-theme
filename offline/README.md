@@ -37,7 +37,7 @@ The test harness loads the two WPF resources, checks control names and compares 
 
 ## Using search
 
-Open Browse times in Details or use the game context menu. Press Ctrl+F to focus the query, Down to move to the selected result, Enter to use its enabled action and Escape to close. Clear resets the query and time limit. Each limit is inclusive. Games without a positive, linked main-story estimate appear under Any length only.
+Open Browse times in Details or use the game context menu. Press Ctrl+F to focus the query, Down to move to the selected result, Enter to use its enabled action and Escape to close. Clear resets the query and time limit. When a time limit leaves no results, Remove time limit keeps your search text. With no limit, Clear search removes the query. Each limit is inclusive. Games without a positive, linked main-story estimate appear under Any length only.
 
 Use the # link to find the current game's source record. From an archive result, My library shows how many editions have that same ID. Select one to navigate to its Playnite entry. The library's own filters can affect visibility. Regenerate the index if games have been added or removed.
 
