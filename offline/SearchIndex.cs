@@ -24,7 +24,8 @@ namespace GraphiteLocal {
   sealed class Table {
    const int Mask = 16383;
    readonly List<Index.Row>[] postings = new List<Index.Row>[Mask+1];
-   readonly Dictionary<string,List<Index.Row>> byId = new Dictionary<string,List<Index.Row>>();
+   readonly Dictionary<string,Index.Row> first;
+   readonly Dictionary<string,List<Index.Row>> shared = new Dictionary<string,List<Index.Row>>();
    readonly Index.Row[] rows;
    static int Bucket(string key,int pos) {
     return ((key[pos]*131 + key[pos+1])*131+key[pos+2]) & Mask;
@@ -38,19 +39,28 @@ namespace GraphiteLocal {
    }
    internal Table(Index.Row[] input) {
     rows=input;
+    first=new Dictionary<string,Index.Row>(input.Length);
     foreach (var row in input) {
      Add(row.k,row); Add(row.alt,row);
      if (row.d[6].Length==0) continue;
+     // Most IDs identify just one row. Only allocate a list for shared editions.
+     Index.Row original;
+     if (!first.TryGetValue(row.d[6],out original)) {
+      first.Add(row.d[6],row);
+      continue;
+     }
      List<Index.Row> values;
-     if (!byId.TryGetValue(row.d[6],out values))
-       byId.Add(row.d[6],values=new List<Index.Row>());
+     if (!shared.TryGetValue(row.d[6],out values))
+       shared.Add(row.d[6],values=new List<Index.Row>{original});
      values.Add(row);
     }
    }
    internal IEnumerable<Index.Row> Lookup(string q,bool id) {
     if (id) {
      List<Index.Row> matches;
-     if (byId.TryGetValue(q,out matches)) return matches;
+     if (shared.TryGetValue(q,out matches)) return matches;
+     Index.Row single;
+     if (first.TryGetValue(q,out single)) return new[]{single};
      return new Index.Row[0];
     }
     // Smallest posting list is a superset. Verify each candidate to exclude collisions.

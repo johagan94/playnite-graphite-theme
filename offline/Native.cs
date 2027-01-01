@@ -44,6 +44,13 @@ namespace GraphiteLocal {
  }
  internal sealed class Snapshot {
   internal readonly Dictionary<string,string[]> Records=new Dictionary<string,string[]>();
+  // Library and archive builds can race. Publish one read-only map per completed snapshot.
+  internal readonly Lazy<Dictionary<string,string[]>> Editions;
+  internal Snapshot(){
+   Editions=new Lazy<Dictionary<string,string[]>>(()=>Records.Values.Where(d=>d[6]!="")
+    .GroupBy(d=>d[6],d=>Index.Normal(d[0]))
+    .ToDictionary(g=>g.Key,g=>g.Distinct().Take(16).ToArray()));
+  }
   internal string Notice="";
   internal bool Available {get{return Records.Count!=0;}}
   internal static Snapshot Read(string path,bool library){
@@ -110,8 +117,7 @@ namespace GraphiteLocal {
   }
   internal static Row[] Build(Snapshot source,Snapshot library){
    // A regional release may have a different title but the same verified duration ID.
-   var names=library.Records.Values.Where(d=>d[6]!="").GroupBy(d=>d[6],d=>Normal(d[0]))
-    .ToDictionary(g=>g.Key,g=>g.Distinct().Take(16).ToArray());
+   var names=library.Editions.Value;
    return source.Records.Values.Select(d=>{
     var r=new Row(d);
     string[] editions;
