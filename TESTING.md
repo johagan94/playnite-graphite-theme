@@ -28,6 +28,15 @@ $dir = .\tools\New-TestProfile.ps1 -PlayniteDir $playnite -Package $pkg -Width 1
 4. Compare a 30-title selection workload in Details and Grid across local, unavailable and remote covers. Record cold versus warm frame timing, process memory and invalidation. Test high DPI, keyboard-only cancellation of a long task, controller mappings where available and upgrade from the last tagged package.
 5. Check git diff --check and the package manifest before publishing. If the smoke test fails, preserve the temporary logs, exit normally, choose the prior theme and restore the prior extension directory as one unit. Keep the user's database in place.
 
+## Completion results and cancellation
+
+The x86 harness writes six synthetic results PNGs into the generated test directory. Inspect selected, limited and empty states at 830 × 480 and 1120 × 680 content sizes. Check the header and item columns line up, the reset action fits and the footer remains legible. This exercise uses a detached WPF tree. Real display scale, focus and screen-reader speech require an interactive check.
+
+1. Search for a game with a known main story over an hour, apply Up to 1 h and choose Remove time limit. Verify the query remains. For a nonsense title under Any length choose Clear search. Verify the library returns and the query has focus. A missing export must show its own error.
+2. Press Down. Check the focus ring, result announcement and platform after scrolling through recycled rows. Enter must select a game without launching it.
+3. For the SDK modal create a fresh profile using the command above with -Fixture -ProgressSeconds 60. After the first fixture render cancel with the keyboard. Check fixture.progress.log for canceled. Reopening should not start another task. Use a new profile and a short interval for completed. Duration is limited to 1–300 seconds. The CI harness exercises the callback with a real SDK token and a simulated dialog host.
+4. Separately exercise a cancellable library update on a synthetic profile with the real top-panel indicator visible. The SDK modal cannot establish that the top-panel controls remain reachable.
+
 ## Third-party HLTB performance
 
 For a large library, inspect **Currently filtered games used** on the stock HowLongToBeat Playnite data tab. With this setting on, [the plugin filter](https://github.com/Lacro59/playnite-howlongtobeat-plugin/blob/master/source/Views/HowLongToBeatUserView.xaml.cs) requests [Playnite's FilteredGames list](https://github.com/JosefNemec/Playnite/blob/master/source/Playnite.DesktopApp/Api/MainViewAPI.cs) per row. The getter enumerates the view. This can occupy the UI thread for minutes. Disable the checkbox and use the tab's save button to keep the full cached list independent of the current Playnite view. Recheck after restarting. Do not deliberately repeat this stall on an active user's library. No online login is needed for this test.

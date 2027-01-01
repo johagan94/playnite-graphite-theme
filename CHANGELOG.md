@@ -7,6 +7,9 @@
 - Move optional library loading off the UI thread, report unavailable collections, reject duplicate identifiers, and search linked edition names without title-specific rules.
 - Preserve hash-prefixed titles, bound thumbnail decoding and invalidate the cache when length or timestamp changes.
 - Add isolated Desktop profiles, a synthetic WPF test harness, static validation and pinned Windows CI. The optional development link now refuses to replace another junction.
+- Reuse linked edition names across both offline collections. Allocate edition lists only for shared source IDs. Report row preparation separately from first search.
+- Label completion results for accessibility, separate keyboard focus from selection and offer a targeted reset when the time limit excludes all results.
+- Add two-width WPF result renders and an opt-in one-shot progress fixture for isolated Desktop testing.
 - See [validation results](PROGRESS.md) for limitations, including cold archive indexing cost.
 
 ## 2.3.0
