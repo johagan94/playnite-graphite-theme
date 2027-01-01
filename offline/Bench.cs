@@ -98,6 +98,46 @@ class Bench {
   }
   Console.WriteLine("Result labels and both empty states passed at two widths.");
  }
+ static void CheckTonight(){
+  string title;int m;
+  if(!Tonight.Parse(" 2H  Mario Kart ",out title,out m)||m!=120||title!="Mario Kart"||
+    !Tonight.Parse("1942",out title,out m)||title!="1942"||m!=0||
+    Tonight.Parse("0m",out title,out m)||Tonight.Parse("99999999999999h",out title,out m))
+    throw new Exception("Tonight time token");
+  var ids=new List<Guid>();
+  var games=new Dictionary<Guid,Playnite.SDK.Models.Game>();
+  var rows=new List<Row>();
+  for(int i=0;i<35;i++){
+   var id=Guid.NewGuid();ids.Add(id);
+   string name=i==0?"Long Sample":i==1?"Sample":"Game "+i;
+   var game=new Playnite.SDK.Models.Game{Name=name,IsInstalled=i!=2,Hidden=i==3};
+   if(i!=4)games[id]=game;
+   rows.Add(new Row(new[]{name,"Console","2001",i==0?"90m":i==1?"1h":i==5?"—":"2h",
+     "—","—",i<2?"123":i==6?"":(200+i).ToString(),"","",id.ToString(),i==1?"Regional":""}));
+  }
+  var selected=new List<Guid>();
+  var context=new Tonight(id=>games.ContainsKey(id)?games[id]:null,id=>selected.Add(id));
+  var input=rows.ToArray();
+  Func<string,Playnite.SDK.Plugins.SearchItem[]> find=q=>context.Results(
+   q,System.Threading.CancellationToken.None,input).ToArray();
+  var hits=find("90m sample");
+  if(hits.Length!=2||hits[0].Name!="Sample"||hits[1].Name!="Long Sample"||
+   !hits[0].PrimaryAction.CloseSearch||!hits[0].Description.Contains("Main 1h")||find("60m #123").Single().Name!="Sample"||
+   find("59m #123").Single().PrimaryAction.Name!="Browse times"||
+   find("1h regional").Single().Name!="Sample"||find("90m").First().Name!="Long Sample"||
+   find("2h").Length!=25||find("2h").First().Name!="Game 7"||find("0m").Single().PrimaryAction.Name!="Browse times"||
+   find("#").Single().PrimaryAction.Name!="Browse times")
+   throw new Exception("Tonight ranking, edition or eligibility");
+  hits[0].PrimaryAction.Action();hits[1].PrimaryAction.Action();
+  if(!selected.SequenceEqual(new[]{ids[1],ids[0]}))throw new Exception("Wrong launcher selection");
+  games[ids[1]].Name="Sample Remastered";
+  if(find("1h regional").Single().PrimaryAction.Name!="Browse times")throw new Exception("Stale title");
+  var canceled=new System.Threading.CancellationToken(true);
+  if(context.Results("1h",canceled,input).Any())throw new Exception("Canceled launcher query");
+  var absent=context.Results("1h",System.Threading.CancellationToken.None,new Row[0]);
+  if(absent.Single().PrimaryAction.Name!="Browse times")throw new Exception("Missing export");
+  Console.WriteLine("Tonight time limits, names, aliases, shared IDs, eligibility, selection and cancellation passed.");
+ }
  static void CheckSnapshots() {
   string path=Path.Combine(Path.GetDirectoryName(typeof(Bench).Assembly.Location),Guid.NewGuid().ToString("N")+".fixture");
   string one="#Test\tConsole\t2000\t15m\t—\t—\t123\t2000-01-02\tTest";
@@ -182,8 +222,43 @@ class Bench {
   foreach(var t in times)Console.WriteLine("{0} queries p50 {1:F4} p95 {2:F4} ms",t.Count,P(t,.5),P(t,.95));
   Console.WriteLine("Same results and order. Mean ratio {0:F1}x",times[0].Average()/times[1].Average());
  }
+ // Each invocation starts a new CLR. The OS file cache is intentionally untouched.
+ // Measure only the actual lazy snapshot, row construction and index paths.
+ [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+ static void MeasureCollection(bool archive) {
+  var timer=Stopwatch.StartNew();
+  var rows=archive?Idx.Archive.Value:Idx.Games.Value;
+  double load=timer.Elapsed.TotalMilliseconds;
+  var hits=Idx.Search(rows,"mario").Select(r=>r.d).ToList();
+  timer.Stop();
+  var snapshot=archive?Idx.Times.Value:Idx.Library.Value.Result;
+  if(!snapshot.Available||snapshot.Notice!=""||rows.Length==0||
+     !Idx.Library.Value.Result.Available||Idx.Library.Value.Result.Notice!="")
+    throw new Exception("Startup measurement requires clean, nonempty exports");
+  Console.WriteLine(String.Format(System.Globalization.CultureInfo.InvariantCulture,
+    "startup collection={0} rows={1} load_ms={2:F3} first_query_ms={3:F3} total_ms={4:F3} hits={5}",
+    archive?"archive":"library",rows.Length,load,timer.Elapsed.TotalMilliseconds-load,
+    timer.Elapsed.TotalMilliseconds,hits.Count));
+ }
+ static void MeasureStartup(bool archiveFirst) {
+  Console.WriteLine("process_cold first={0} pointer_bytes={1}",archiveFirst?"archive":"library",IntPtr.Size);
+  long baseline=GC.GetTotalMemory(true), before=baseline;
+  foreach(bool archive in new[]{archiveFirst,!archiveFirst}){
+   MeasureCollection(archive);
+   // Collect outside the timer after the temporary result list has gone out of scope.
+   long current=GC.GetTotalMemory(true);
+   Console.WriteLine("retained collection={0} incremental_bytes={1} cumulative_bytes={2}",
+     archive?"archive":"library",current-before,current-baseline);
+   before=current;
+  }
+ }
  [STAThread] public static void Main(string[] args) {
   try {
+   if(args.Length==1&&(args[0]=="--archive-first"||args[0]=="--library-first")){
+    MeasureStartup(args[0]=="--archive-first");
+    return;
+   }
+   CheckTonight();
    CheckSnapshots();
    CheckPreview();
    var root=(FrameworkElement)Idx.View("Stats");var win=(Window)Idx.View("View");

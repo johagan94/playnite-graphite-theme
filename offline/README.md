@@ -35,6 +35,21 @@ Library loading runs on a worker when first needed. A missing or unreadable libr
 
 The test harness loads the two WPF resources, checks control names and compares search results with the earlier linear implementation. It runs a mixed set of queries and reports p50 and p95 separately for the two indexes. The timings exclude rendering and debounce. A very small fixture with none of the benchmark terms will not pass the workload check.
 
+## Tonight · experimental Desktop search
+
+With this optional build, open the [Playnite keyboard launcher](https://api.playnite.link/docs/manual/features/keyboardLauncher.html), type **tonight** and press Space. Wait for the context to change before typing your query. The keyword is configurable in Playnite. Ordinary library search is unchanged.
+
+| Query | Behaviour |
+|---|---|
+| 90m | Installed games with a positive linked main story estimate up to 90 minutes, closest to the limit first |
+| 2h mario | The same filter for two hours with title or alias ranking |
+| #292 | Installed editions linked to that exact source ID |
+| 1942 | A numbered title with no time filter |
+
+Enter on a game selects its library record. It never launches the game. A help or empty-state result opens the broader offline browser. The launcher shows at most 25 results, requires main story data even without a time limit and skips hidden, deleted, renamed and uninstalled games. It checks availability again before selection. A platform or edition change with the same name and ID can still leave stale data. Rebuild the paired exports after edits. Estimates describe an entire main story, not time remaining on a save. Current Playnite filters may hide a selection.
+
+The [SDK search context](https://api.playnite.link/docs/tutorials/extensions/searchSupport.html) delays successive queries by 140 ms. It checks cancellation before and after matching and while resolving candidates. A shared first index build or sort may finish after cancellation. The context does not fetch provider data or request artwork.
+
 ## Using search
 
 Open Browse times in Details or use the game context menu. Press Ctrl+F to focus the query, Down to move to the selected result, Enter to use its enabled action and Escape to close. Clear resets the query and time limit. When a time limit leaves no results, Remove time limit keeps your search text. With no limit, Clear search removes the query. Each limit is inclusive. Games without a positive, linked main-story estimate appear under Any length only.

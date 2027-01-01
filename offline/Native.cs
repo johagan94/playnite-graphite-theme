@@ -22,6 +22,11 @@ namespace GraphiteLocal {
   public Native(IPlayniteAPI api):base(api){
    Api=api;
    Properties=new GenericPluginProperties{HasSettings=false};
+   Searches=new List<SearchSupport>{
+    new SearchSupport("tonight","Graphite completion times",new Tonight(
+     id=>api.Database.Games.Get(id),
+     id=>{api.MainView.SwitchToLibraryView();api.MainView.SelectGame(id);}))
+   };
    AddCustomElementSupport(new AddCustomElementSupportArgs{SourceName="Graphite",ElementList=new List<string>{"Insights"}});
   }
   public override Control GetGameViewControl(GetGameViewControlArgs args){
