@@ -31,4 +31,12 @@ A live baseline exposed System.String[] as the accessible result name and a larg
 
 The separate HLTB filter proposal passed 15 simulated transitions with a stub data source. A full build and live test of the upstream plugin remain open. No replacement provider binary is distributed.
 
+## Desktop launcher candidate and load order
+
+The optional Tonight context is on the development branch. Synthetic SDK tests passed. A local adapter used 19,124 exported games with snapshot installation flags. It returned three installed editions for a shared ID and excluded then included a longer game at four and five hours. For 280 warm queries, median matching and item construction took 0.011 ms and p95 took 1.343 ms. This excludes Playnite's live database access, input delay and drawing. The Desktop interaction is unverified.
+
+Five fresh process pairs measured library first at 88.10 ms followed by archive at 132.24 ms, or archive first at 199.77 ms followed by library at 39.29 ms. These are individual medians including load through first result. Both orders retained roughly 48.89 MiB of managed memory after loading both collections. The library alone retained 16.79 MiB. This workload includes file reads, unlike the earlier four-stage comparison.
+
+The standalone HLTB investigation now passes 19 WPF checks. Patched sidebar code compiled twice against generated WPF partials and installed plugin references with identical output. This is component validation only. A complete upstream build, real filter refresh and keyboard verification remain separate from this repository.
+
 See TESTING.md for replication and BACKLOG.md for open gates. Never copy private evidence into this file.

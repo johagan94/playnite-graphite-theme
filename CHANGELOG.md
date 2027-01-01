@@ -10,6 +10,8 @@
 - Reuse linked edition names across both offline collections. Allocate edition lists only for shared source IDs. Report row preparation separately from first search.
 - Label completion results for accessibility, separate keyboard focus from selection and offer a targeted reset when the time limit excludes all results.
 - Add two-width WPF result renders and an opt-in one-shot progress fixture for isolated Desktop testing.
+- Add the optional Tonight Desktop search context for installed games within a main story budget. Enter selects the exact library edition. Host interaction is awaiting isolated testing.
+- Add alternating archive-first and library-first measurements to the x86 harness.
 - See [validation results](PROGRESS.md) for limitations, including cold archive indexing cost.
 
 ## 2.3.0
