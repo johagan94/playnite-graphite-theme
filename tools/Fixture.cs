@@ -17,6 +17,36 @@ public sealed class Fixture : GenericPlugin
     public Fixture(IPlayniteAPI api) : base(api) {
         Properties = new GenericPluginProperties { HasSettings = false };
     }
+    // Optional one-shot SDK progress dialog in an isolated profile only.
+    // No metadata providers or library operations occur in the timed workload.
+    internal static void RunProgress(string root,
+        Func<Action<GlobalProgressActionArgs>, GlobalProgressOptions, GlobalProgressResult> run)
+    {
+        string request = Path.Combine(root, "fixture.progress");
+        if (!File.Exists(request)) return;
+        int seconds;
+        if (!Int32.TryParse(File.ReadAllText(request).Trim(), out seconds) ||
+            seconds < 1 || seconds > 300) throw new InvalidDataException("Invalid QA duration");
+        File.Delete(request);
+        string log = Path.Combine(root, "fixture.progress.log");
+        File.WriteAllText(log, "started " + seconds + "s" + Environment.NewLine);
+        bool canceled = false;
+        var options = new GlobalProgressOptions("Graphite QA", true) { IsIndeterminate = false };
+        var result = run(progress => {
+            progress.ProgressMaxValue = seconds;
+            for (int i = 0; i < seconds; i++) {
+                progress.Text = String.Format("Graphite QA   {0} / {1} s", i, seconds);
+                if (progress.CancelToken.WaitHandle.WaitOne(1000)) {
+                    canceled = true;
+                    return;
+                }
+                progress.CurrentProgressValue = i + 1;
+            }
+        }, options);
+        string state = result.Error != null ? "error " + result.Error.GetType().Name :
+                       canceled || result.Canceled ? "canceled" : "completed";
+        File.AppendAllText(log, state + Environment.NewLine);
+    }
     public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
     {
         string root = Path.GetFullPath(PlayniteApi.Paths.ConfigurationPath);
@@ -47,6 +77,8 @@ public sealed class Fixture : GenericPlugin
                         enc.Frames.Add(BitmapFrame.Create(img));
                         using (var output = File.Create(Path.Combine(root,"fixture.png"))) enc.Save(output);
                     } catch (Exception e) { File.WriteAllText(Path.Combine(root,"fixture.error"), e.Message); }
+                    try { RunProgress(root, (action, options) => PlayniteApi.Dialogs.ActivateGlobalProgress(action, options)); }
+                    catch (Exception ex) { File.WriteAllText(Path.Combine(root, "fixture.progress.error"), ex.Message); }
                 };
                 timer.Start();
             } catch (Exception e) { File.WriteAllText(Path.Combine(root,"fixture.error"),e.Message); }

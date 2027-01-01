@@ -10,3 +10,11 @@ try{
  [IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry('lib/net462/Playnite.SDK.dll'),"$d\Playnite.SDK.dll")
 }finally{$zip.Dispose()}
 & "$PSScriptRoot\..\offline\build.ps1" -PlayniteDir $d -Test
+
+$c="$env:WINDIR\Microsoft.NET\Framework\v4.0.30319"
+$refs=@("/reference:$d\Playnite.SDK.dll","/reference:$c\WPF\PresentationFramework.dll",
+ "/reference:$c\WPF\PresentationCore.dll","/reference:$c\WPF\WindowsBase.dll","/reference:$c\System.Xaml.dll")
+& "$c\csc.exe" /nologo /codepage:65001 /platform:x86 /target:exe "/out:$d\ProgressTest.exe" @refs "$PSScriptRoot\Fixture.cs" "$PSScriptRoot\ProgressTest.cs"
+if($LASTEXITCODE){throw 'Fixture compilation failed'}
+& "$d\ProgressTest.exe"
+if($LASTEXITCODE){throw 'Progress test failed'}

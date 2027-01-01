@@ -4,7 +4,9 @@ param([Parameter(Mandatory)][string]$PlayniteDir,
       [ValidateRange(900,2560)][int]$Width=1200,
       [ValidateRange(600,1600)][int]$Height=780,
       [ValidateSet(0,1,2)][int]$View=0,
-      [switch]$Fixture)
+      [switch]$Fixture,
+      [ValidateRange(1,300)][int]$ProgressSeconds)
+if($PSBoundParameters.ContainsKey('ProgressSeconds') -and !$Fixture){throw '-ProgressSeconds requires -Fixture'}
 $ErrorActionPreference='Stop'
 $Package=(Resolve-Path -LiteralPath $Package).Path
 $PlayniteDir=(Resolve-Path -LiteralPath $PlayniteDir).Path
@@ -30,6 +32,7 @@ if($Fixture){
  & "$c\csc.exe" /nologo /codepage:65001 /target:library "/out:$ext\Fixture.dll" "/reference:$PlayniteDir\Playnite.SDK.dll" "/reference:$c\WPF\PresentationFramework.dll" "/reference:$c\WPF\PresentationCore.dll" "/reference:$c\WPF\WindowsBase.dll" "/reference:$c\System.Xaml.dll" "$PSScriptRoot\Fixture.cs"
  if($LASTEXITCODE){throw 'Fixture failed to compile'}
  @('Id: GraphiteFixture','Name: Graphite QA','Author: Graphite','Version: 1.0','Type: GenericPlugin','Module: Fixture.dll')|Set-Content "$ext\extension.yaml" -Encoding UTF8
+ if($ProgressSeconds){$ProgressSeconds | Set-Content "$dir\fixture.progress" -Encoding ASCII}
  'Isolated test data'|Set-Content "$dir\fixture.only"
 }
 $dir
