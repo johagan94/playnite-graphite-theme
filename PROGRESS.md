@@ -4,6 +4,14 @@
 
 The stable tag is v2.3.0. Work on development/2.3.1 remains a candidate.
 
+### 2 January 2027
+
+- Reproduced a stale 15-minute time after a synthetic rename to a remaster. The revised WPF card preserves the critic score, explains the missing estimate and restores it when the title matches again. Reviewed 700 and 1,250 DIP renders. The browser rechecks identity on selection. The actual host action still needs an isolated test.
+- The new seven-game QA data passed the pinned SDK checks. A separate empty test database retained the seven IDs and game states on reopen. Actual Desktop input is pending. On the full offline workload, all 6,875 linked groups passed and result order matched. Warm p95 was 0.0365 ms for library and 0.0446 ms for archive. Two first-use pairs measured 104–109 ms library-first and 209–222 ms archive-first including load and first lookup. These are observations from one environment, excluding Desktop rendering.
+- The third-party HLTB 3.13 filtering prototype compiled twice with matching output, including 48 compiled WPF pages and the same 11 warnings as the baseline. This isolated experiment used C# 7.3 and a local shared dependency. Packaging, minimum runtime and actual host behaviour remain open. No third-party code or binaries ship with Graphite.
+
+### Earlier checks
+
 - Tested with Desktop 10.68. Separate fresh user-data profiles used the packaged theme, first without an extension and separately with a synthetic QA fixture. Repeated starts kept the expected theme ID. The final run included five clean exits, with the ordinary library database hash unchanged while isolated profiles ran.
 - The first render exposed missing toolbar commands at 1080 × 720 and clipped text. The revised layout retains controls and wraps the sample title and description. Scores were hidden by default in a fresh profile. Explicitly enabling the native fields showed user 95, critic 86 and community 72. An empty record expanded the remaining Details card. Grid was exercised separately. XML validation covered 90 files and all 22 Toolbox package entries matched source.
 - The optional extension now loads validated library data on a worker. Invalid and duplicate records are reported. Missing collections can be handled independently. Thumbnail bounds and eviction were tested. Synthetic tests passed locally and on the hosted Windows runner for the initial validation commit.

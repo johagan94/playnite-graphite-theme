@@ -47,6 +47,24 @@ public sealed class Fixture : GenericPlugin
                        canceled || result.Canceled ? "canceled" : "completed";
         File.AppendAllText(log, state + Environment.NewLine);
     }
+    internal static Game[] ReadTonight(string root)
+    {
+        var rows = File.ReadAllLines(Path.Combine(root, "fixture.tonight")).Select(line => {
+            var fields = line.Split('\t');
+            Guid id;
+            if (fields.Length != 3 || !Guid.TryParseExact(fields[0], "D", out id) || id == Guid.Empty ||
+                String.IsNullOrWhiteSpace(fields[1]) ||
+                !new[] { "ready", "hidden", "uninstalled" }.Contains(fields[2]))
+                throw new InvalidDataException("Invalid Tonight game");
+            return new Game {
+                Id = id, Name = fields[1], Hidden = fields[2] == "hidden",
+                IsInstalled = fields[2] != "uninstalled"
+            };
+        }).ToArray();
+        if (rows.Length != 7 || rows.Select(g => g.Id).Distinct().Count() != rows.Length)
+            throw new InvalidDataException("Invalid Tonight fixture");
+        return rows;
+    }
     public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
     {
         string root = Path.GetFullPath(PlayniteApi.Paths.ConfigurationPath);
@@ -56,7 +74,15 @@ public sealed class Fixture : GenericPlugin
             !String.Equals(Path.Combine(root, "library"), db, StringComparison.OrdinalIgnoreCase)) return;
         Application.Current.Dispatcher.BeginInvoke(new Action(delegate {
             try {
-                if (PlayniteApi.Database.Games.Count == 0) {
+                bool empty = PlayniteApi.Database.Games.Count == 0;
+                if (empty && File.Exists(Path.Combine(root, "fixture.tonight"))) {
+                    foreach (var game in ReadTonight(root)) {
+                        var expected = game.Id;
+                        PlayniteApi.Database.Games.Add(game);
+                        if (PlayniteApi.Database.Games.Get(expected) == null)
+                            throw new InvalidDataException("Playnite changed a fixture ID");
+                    }
+                } else if (empty) {
                     PlayniteApi.Database.Games.Add(new Game {
                         Name = "A Long Journey Beyond the Horizon — The Complete Collection",
                         Description = "A synthetic library entry for checking wrapping, scores and contrast. No cover has been assigned.",

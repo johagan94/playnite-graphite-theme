@@ -12,6 +12,8 @@
 - Add two-width WPF result renders and an opt-in one-shot progress fixture for isolated Desktop testing.
 - Add the optional Tonight Desktop search context for installed games within a main story budget. Enter selects the exact library edition. Host interaction is awaiting isolated testing.
 - Add alternating archive-first and library-first measurements to the x86 harness.
+- Withhold stale completion estimates after a game rename. Preserve ratings, explain the change and recheck the target before opening a library edition.
+- Provide a seven-game Tonight test profile with paired exports and a Windows CI check.
 - See [validation results](PROGRESS.md) for limitations, including cold archive indexing cost.
 
 ## 2.3.0

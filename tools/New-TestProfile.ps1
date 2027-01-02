@@ -4,9 +4,10 @@ param([Parameter(Mandatory)][string]$PlayniteDir,
       [ValidateRange(900,2560)][int]$Width=1200,
       [ValidateRange(600,1600)][int]$Height=780,
       [ValidateSet(0,1,2)][int]$View=0,
-      [switch]$Fixture,
+      [switch]$Fixture, [switch]$Tonight,
       [ValidateRange(1,300)][int]$ProgressSeconds)
 if($PSBoundParameters.ContainsKey('ProgressSeconds') -and !$Fixture){throw '-ProgressSeconds requires -Fixture'}
+if($Tonight -and !$Fixture){throw '-Tonight requires -Fixture'}
 $ErrorActionPreference='Stop'
 $Package=(Resolve-Path -LiteralPath $Package).Path
 $PlayniteDir=(Resolve-Path -LiteralPath $PlayniteDir).Path
@@ -34,5 +35,13 @@ if($Fixture){
  @('Id: GraphiteFixture','Name: Graphite QA','Author: Graphite','Version: 1.0','Type: GenericPlugin','Module: Fixture.dll')|Set-Content "$ext\extension.yaml" -Encoding UTF8
  if($ProgressSeconds){$ProgressSeconds | Set-Content "$dir\fixture.progress" -Encoding ASCII}
  'Isolated test data'|Set-Content "$dir\fixture.only"
+}
+if($Tonight){
+ $log=@(& "$PSScriptRoot\..\offline\build.ps1" -PlayniteDir $PlayniteDir)
+ if($log.Count -ne 1 -or $log[0] -notmatch '^Build directory (.+)$'){throw 'Expected a new offline build'}
+ $built=$Matches[1]
+ $offline=New-Item -ItemType Directory -Path "$dir\Extensions\OfflineTimes_Jack"
+ Copy-Item -LiteralPath "$built\extension.yaml","$built\OfflineTimes.dll" -Destination $offline.FullName
+ & "$PSScriptRoot\New-TonightFixture.ps1" -Root $dir
 }
 $dir
