@@ -96,7 +96,22 @@ namespace GraphiteLocal {
   internal static readonly Lazy<Task<Snapshot>> Library=new Lazy<Task<Snapshot>>(
    ()=>Task.Run(()=>Snapshot.Read(PathOf("library.tsv"),true)));
   internal static readonly Lazy<Snapshot> Times=new Lazy<Snapshot>(()=>Snapshot.Read(PathOf("times.tsv"),false));
-  public static string[] Get(Game g,Snapshot data){string[] d;return g!=null && data.Records.TryGetValue(g.Id.ToString(),out d)?d:null;}
+  // A GUID survives edits. Never attach a previous edition's estimate to a renamed game.
+  internal static bool SameTitle(Game game,string exported){
+   return game!=null && !String.IsNullOrWhiteSpace(exported) &&
+    String.Equals((game.Name??"").Trim(),exported.Trim(),StringComparison.OrdinalIgnoreCase);
+  }
+  public static string[] Get(Game g,Snapshot data){
+   bool changed;
+   return Get(g,data,out changed);
+  }
+  internal static string[] Get(Game g,Snapshot data,out bool changed){
+   changed=false;
+   string[] row;
+   if(g==null||!data.Records.TryGetValue(g.Id.ToString(),out row))return null;
+   changed=!SameTitle(g,row[0]);
+   return changed?null:row;
+  }
   public static string Normal(string s){
    var b=new StringBuilder();
    foreach(char c in s.Normalize(NormalizationForm.FormD))if(char.IsLetterOrDigit(c))b.Append(char.ToLowerInvariant(c));
@@ -163,7 +178,8 @@ namespace GraphiteLocal {
    }catch(Exception e){Native.Log(e);Visibility=Visibility.Collapsed;}
   }
   internal void Present(Game g,Snapshot data){
-    var r=Index.Get(g,data);
+    bool changed;
+    var r=Index.Get(g,data,out changed);
     bool empty=(g==null || (g.CriticScore==null && g.CommunityScore==null)) && (r==null || (r[6]=="" && !r[8].StartsWith("RA median")));
     foreach(string item in new string[]{"Ratings","Divider","Durations"})
        ((FrameworkElement)root.FindName(item)).Visibility=empty?Visibility.Collapsed:Visibility.Visible;
@@ -174,6 +190,12 @@ namespace GraphiteLocal {
     Set("Main",r==null?"":r[3]);Set("Extras",r==null?"":r[4]);Set("Complete",r==null?"":r[5]);
     Set("Source",r!=null && r[6]!=""?"HLTB  #"+r[6]:r!=null && r[8].StartsWith("RA median")?r[8]:empty?"Offline archive":"No HLTB match");
     root.ToolTip=r!=null && r[6]!=""?"Snapshot checked "+r[7]+(r[8].StartsWith("RA median")?"   /   "+r[8]:""):"Local time index";
+    if(changed){
+     Set("Source",empty?"Archive search":"Title changed");
+     Set("EmptyTitle","Title changed since export");
+     Set("EmptyHelp","Search the archive or refresh the offline library.");
+     root.ToolTip="The saved title differs. Refresh the offline export and restart Playnite.";
+    }
     if(!data.Available)Set("Source",empty?"Archive search":"Library unavailable");
     if(data.Notice!="")root.ToolTip=data.Notice+" "+root.ToolTip;
   }

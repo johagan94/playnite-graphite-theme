@@ -35,6 +35,12 @@ Library loading runs on a worker when first needed. A missing or unreadable libr
 
 The test harness loads the two WPF resources, checks control names and compares search results with the earlier linear implementation. It runs a mixed set of queries and reports p50 and p95 separately for the two indexes. The timings exclude rendering and debounce. A very small fixture with none of the benchmark terms will not pass the workload check.
 
+## When a game changes edition
+
+The optional card and Tonight require both a Playnite game ID and the exported library title. Capitalisation and surrounding spaces may differ. Changing the title, including a localisation or punctuation correction, suspends the link on the next lookup. Native ratings stay visible. You can still browse the archive. A library snapshot row whose game is missing, hidden or renamed offers no cover preview or navigation. Selection checks the current record again before switching views.
+
+Check the edition, regenerate the library export and restart Playnite to refresh the link. A platform-only edit with an unchanged ID and title still requires manual review. The card does not subscribe to edits while open.
+
 ## Tonight · experimental Desktop search
 
 With this optional build, open the [Playnite keyboard launcher](https://api.playnite.link/docs/manual/features/keyboardLauncher.html), type **tonight** and press Space. Wait for the context to change before typing your query. The keyword is configurable in Playnite. Ordinary library search is unchanged.

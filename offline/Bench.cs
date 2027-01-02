@@ -138,6 +138,13 @@ class Bench {
   if(absent.Single().PrimaryAction.Name!="Browse times")throw new Exception("Missing export");
   Console.WriteLine("Tonight time limits, names, aliases, shared IDs, eligibility, selection and cancellation passed.");
  }
+ static void RenderCard(InsightCard card,int width,string filename){
+  card.Measure(new Size(width,170));card.Arrange(new Rect(0,0,width,card.DesiredSize.Height));card.UpdateLayout();
+  var img=new RenderTargetBitmap(width,(int)Math.Ceiling(card.ActualHeight),96,96,PixelFormats.Pbgra32);
+  img.Render(card);
+  var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(img));
+  using(var output=File.Create(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,filename)))enc.Save(output);
+ }
  static void CheckSnapshots() {
   string path=Path.Combine(Path.GetDirectoryName(typeof(Bench).Assembly.Location),Guid.NewGuid().ToString("N")+".fixture");
   string one="#Test\tConsole\t2000\t15m\t—\t—\t123\t2000-01-02\tTest";
@@ -152,11 +159,7 @@ class Bench {
   if(((FrameworkElement)content.FindName("Empty")).Visibility!=Visibility.Visible||
      ((TextBlock)content.FindName("EmptyTitle")).Text!="Library times unavailable")
     throw new Exception("Missing export must remain distinguishable from an unmatched title");
-  card.Measure(new Size(700,170));card.Arrange(new Rect(0,0,700,card.DesiredSize.Height));card.UpdateLayout();
-  var img=new RenderTargetBitmap(700,(int)Math.Ceiling(card.ActualHeight),96,96,PixelFormats.Pbgra32);
-  img.Render(card);
-  var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(img));
-  using(var output=File.Create(Path.Combine(Path.GetDirectoryName(path),"unavailable.png")))enc.Save(output);
+  RenderCard(card,700,"unavailable.png");
   var rated=new Playnite.SDK.Models.Game{CriticScore=81};
   card.Present(rated,missing);
   if(((FrameworkElement)content.FindName("Ratings")).Visibility!=Visibility.Visible||
@@ -169,6 +172,35 @@ class Bench {
    var library=Snapshot.Read(path,true);
    if(library.Records.Count!=2||library.Notice==""||!library.Records.ContainsKey("00000000-0000-0000-0000-00000000000a"))
      throw new Exception("Partial library or GUID normalization");
+   var renamed=new Playnite.SDK.Models.Game{Id=new Guid("00000000-0000-0000-0000-00000000000a"),Name="  #TEST  ",CriticScore=72};
+   card.Present(renamed,library);
+   if(((TextBlock)content.FindName("Main")).Text!="15m")throw new Exception("Case or outer whitespace");
+   var linkedRow=Idx.Get(renamed,library);
+   if(!Browser.Selectable(renamed,linkedRow)||Browser.Selectable(null,linkedRow)||
+      Browser.Selectable(renamed,library.Records.Values.Single(x=>x[0]=="Edition")))
+    throw new Exception("Browser game identity");
+   renamed.Hidden=true;
+   if(Browser.Selectable(renamed,linkedRow))throw new Exception("Hidden browser selection");
+   renamed.Hidden=false;
+   renamed.Name="#Test Remastered";
+   if(Browser.Selectable(renamed,linkedRow))throw new Exception("Renamed browser selection");
+   card.Present(renamed,library);
+   RenderCard(card,700,"renamed-rated.png");
+   if(Idx.Get(renamed,library)!=null||((TextBlock)content.FindName("Main")).Text!="—"||
+      ((TextBlock)content.FindName("Critic")).Text!="72"||
+      ((TextBlock)content.FindName("Source")).Text!="Title changed")
+    throw new Exception("Renamed game inherited the wrong edition's time or lost its native rating");
+   renamed.CriticScore=null;
+   card.Present(renamed,library);
+   RenderCard(card,700,"renamed-empty.png");
+   RenderCard(card,1250,"renamed-wide.png");
+   if(((FrameworkElement)content.FindName("Empty")).Visibility!=Visibility.Visible||
+      ((TextBlock)content.FindName("EmptyTitle")).Text!="Title changed since export")
+    throw new Exception("A stale title must be distinguishable from a missing link");
+   renamed.Name="#Test";
+   card.Present(renamed,library);
+   if(((TextBlock)content.FindName("Main")).Text!="15m"||((TextBlock)content.FindName("Source")).Text!="HLTB  #123")
+    throw new Exception("Restoring the exported title did not restore its time");
    File.WriteAllLines(path,new[]{first,first.ToLowerInvariant(),second});
    var duplicate=Snapshot.Read(path,true);
    if(duplicate.Records.Count!=1||duplicate.Records.Values.Single()[0]!="Edition")throw new Exception("Duplicate GUID");

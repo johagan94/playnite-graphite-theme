@@ -41,7 +41,7 @@ namespace GraphiteLocal {
    Game game=resolve(id);
    if(game==null || game.Hidden || !game.IsInstalled)return null;
    // An old export can survive a rename or an edition correction.
-   return String.Equals((game.Name??"").Trim(),title.Trim(),StringComparison.OrdinalIgnoreCase)?game:null;
+   return Index.SameTitle(game,title)?game:null;
   }
   void Choose(Guid id,string title){
    try{

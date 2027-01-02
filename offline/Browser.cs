@@ -68,6 +68,11 @@ namespace GraphiteLocal {
    ((Button)win.FindName("ResetSearch")).Content=limited?"Remove time limit":"Clear search";
    ((FrameworkElement)win.FindName("NoResults")).Visibility=Visibility.Visible;
   }
+  internal static bool Selectable(Game game,string[] row){
+   Guid id;
+   return game!=null && !game.Hidden && row!=null && row.Length==11 &&
+    Guid.TryParse(row[9],out id) && game.Id==id && Index.SameTitle(game,row[0]);
+  }
   public static void Show(Game game,Snapshot data){
    if(active!=null)active.Close();
    var win=(Window)Index.View("View");active=win;
@@ -159,7 +164,13 @@ namespace GraphiteLocal {
     if(row.Length<10||!Guid.TryParse(row[9],out id)||Native.Api==null)return;
     try{
      var selected=Native.Api.Database.Games.Get(id);
-     if(selected==null||selected.Hidden)return;
+     if(!Selectable(selected,row)){
+      view.Content="Snapshot only";
+      view.ToolTip="This snapshot entry changed or is unavailable. Refresh the export and restart Playnite.";
+      detail.Text="Snapshot only   ·   This edition changed or is unavailable.";
+      detail.ToolTip=view.ToolTip;
+      return;
+     }
      target=id;view.IsEnabled=true;
      var cover=selected.CoverImage;
      if(String.IsNullOrWhiteSpace(cover)||cover.Contains(":")||cover.Contains("..")||Path.IsPathRooted(cover))return;
@@ -178,7 +189,16 @@ namespace GraphiteLocal {
     }
     if(!target.HasValue)return;
     try{
-     var g=Native.Api.Database.Games.Get(target.Value);if(g==null||g.Hidden)return;
+     var g=Native.Api.Database.Games.Get(target.Value);
+     if(!Selectable(g,list.SelectedItem as string[])){
+      selection++;target=null;view.IsEnabled=false;
+      preview.Source=null;preview.Visibility=Visibility.Collapsed;
+      view.Content="Snapshot only";
+      detail.Text="This edition changed. Refresh the offline export and restart Playnite.";
+      view.ToolTip=detail.Text;
+      detail.ToolTip=detail.Text;
+      return;
+     }
      Native.Api.MainView.SwitchToLibraryView();Native.Api.MainView.SelectGame(g.Id);win.Close();
     }catch(Exception ex){Native.Log(ex);detail.Text="Unable to select this game. Check the current library filters.";}
    };
